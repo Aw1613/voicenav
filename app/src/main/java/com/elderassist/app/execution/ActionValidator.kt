@@ -54,14 +54,14 @@ class ActionValidator(
             is AssistantAction.OpenApp,
             is AssistantAction.OpenNamedApp,
             is AssistantAction.PlaceCall,
-            is AssistantAction.PlaceWhatsAppCall -> ValidationResult.Valid(plan)
+            is AssistantAction.PlaceWhatsAppCall,
+            AssistantAction.GoHome -> ValidationResult.Valid(plan)
 
-            AssistantAction.GoHome,
             AssistantAction.GoBack,
             AssistantAction.OpenRecents -> {
                 if (!context.isAccessibilityEnabled) {
                     ValidationResult.Rejected(
-                        userMessage = "Please enable ElderAssist accessibility access in Android Settings to use Home, Back, or Recents.",
+                        userMessage = "Back and Recent Apps shortcuts require Accessibility access, which is disabled in this sideload-safe build.",
                         reason = "AccessibilityService disabled"
                     )
                 } else {

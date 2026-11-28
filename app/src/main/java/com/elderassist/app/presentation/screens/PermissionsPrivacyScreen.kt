@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessibilityNew
 import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Shield
@@ -26,7 +25,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,9 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.elderassist.app.core.localization.AppStrings
 import com.elderassist.app.core.model.StitchIds
 import com.elderassist.app.feature.home.HomeUiState
@@ -132,7 +128,7 @@ fun PermissionsPrivacyScreen(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = AppStrings.permissionsReadyCount(caps.readyCount, 4, lang),
+                text = AppStrings.permissionsReadyCount(caps.readyCount, 3, lang),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1
@@ -166,46 +162,6 @@ fun PermissionsPrivacyScreen(
             setupButtonLabel = AppStrings.allowContactsButton(lang),
             onSetupClick = onRequestContactsPermission
         )
-
-        val needsRestrictedHint = android.os.Build.VERSION.SDK_INT >= 33 && !caps.accessibilityEnabled
-        PermissionStatusCard(
-            icon = Icons.Default.AccessibilityNew,
-            iconBg = MaterialTheme.colorScheme.tertiaryContainer,
-            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-            title = AppStrings.permissionAccessibilityTitle(lang),
-            isReady = caps.accessibilityEnabled,
-            currentLanguage = lang,
-            whyWeAsk = AppStrings.permissionAccessibilityDesc(lang),
-            goodToKnow = AppStrings.permissionAccessibilityGoodToKnow(needsRestrictedHint, lang),
-            learnMoreText = AppStrings.permissionAccessibilityLearnMore(lang),
-            howToTurnOffText = AppStrings.permissionAccessibilityTurnOff(lang),
-            setupButtonLabel = if (needsRestrictedHint) {
-                AppStrings.openAppInfoStep1(lang)
-            } else {
-                AppStrings.setUpAccessibilityButton(lang)
-            },
-            onSetupClick = if (needsRestrictedHint) onOpenAppSettings else onOpenAccessibilitySettings
-        )
-
-        if (needsRestrictedHint) {
-            OutlinedButton(
-                onClick = onOpenAccessibilitySettings,
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Text(
-                    text = AppStrings.openAccessibilityStep2(lang),
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
 
         PermissionStatusCard(
             icon = Icons.Default.Wifi,

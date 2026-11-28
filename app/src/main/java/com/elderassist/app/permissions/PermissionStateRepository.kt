@@ -24,7 +24,6 @@ data class CapabilitySnapshot(
         get() = listOf(
             microphoneGranted,
             contactsReadGranted && phoneCallGranted,
-            accessibilityEnabled,
             networkAvailable && geminiKeyConfigured
         ).count { it }
 
@@ -34,7 +33,6 @@ data class CapabilitySnapshot(
     fun missingCapabilities(): Set<Capability> = buildSet {
         if (!microphoneGranted) add(Capability.MICROPHONE)
         if (!contactsReadGranted) add(Capability.CONTACTS_READ)
-        if (!accessibilityEnabled) add(Capability.ACCESSIBILITY)
         if (!networkAvailable || !geminiKeyConfigured) add(Capability.INTERNET_AI)
     }
 }

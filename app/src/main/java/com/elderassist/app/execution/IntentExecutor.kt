@@ -102,6 +102,14 @@ class IntentExecutor(
         return openSetting(SettingDestination.ACCESSIBILITY)
     }
 
+    fun goHome(): IntentLaunchOutcome {
+        val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        return launchIntent(homeIntent, "Could not return to the phone home screen.")
+    }
+
     fun openAppDetailsSettings(): IntentLaunchOutcome {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
             data = android.net.Uri.fromParts("package", context.packageName, null)

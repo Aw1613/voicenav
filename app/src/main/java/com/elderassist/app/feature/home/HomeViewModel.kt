@@ -111,8 +111,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             container.appSettings.preferences.collect { prefs ->
                 _uiState.update { state ->
-                    val missingAny = !state.capabilities.allRuntimePermissionsGranted ||
-                        !state.capabilities.accessibilityEnabled
+                    val missingAny = !state.capabilities.allRuntimePermissionsGranted
                     val shouldShowOnboarding = !prefs.setupChecklistDismissed && missingAny
                     val updatedHeadline = if (state.status == TaskStatus.IDLE) {
                         com.elderassist.app.core.localization.AppStrings.homeReadyPrompt(prefs.appLanguage)
@@ -165,7 +164,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun refreshEnvironmentState() {
         val caps = container.permissionRepository.refresh()
         _uiState.update {
-            val allReady = caps.allRuntimePermissionsGranted && caps.accessibilityEnabled
+            val allReady = caps.allRuntimePermissionsGranted
             it.copy(
                 capabilities = caps,
                 hasMicPermission = caps.microphoneGranted,
@@ -188,7 +187,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(requestAllPermissionsPrompt = false) }
         val caps = container.permissionRepository.refresh()
         refreshEnvironmentState()
-        if (caps.allRuntimePermissionsGranted && caps.accessibilityEnabled) {
+        if (caps.allRuntimePermissionsGranted) {
             dismissPermissionsOnboarding()
         } else if (results.isNotEmpty()) {
             val lang = _uiState.value.preferences.appLanguage

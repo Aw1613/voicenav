@@ -80,10 +80,19 @@ class ActionDispatcher(
             appLanguage = context.appLanguage
         )
 
-        AssistantAction.GoHome -> accessibilityExecutor.performGlobalNavigation(
-            globalAction = AccessibilityService.GLOBAL_ACTION_HOME,
-            successMessage = "Returned to your home screen."
-        )
+        AssistantAction.GoHome -> {
+            val outcome = intentExecutor?.goHome()
+            if (outcome?.launched == true) {
+                ActionExecutionResult.Executed(
+                    message = "Returned to your home screen.",
+                    openedPackage = outcome.resolvedPackage
+                )
+            } else {
+                ActionExecutionResult.Failed(
+                    userMessage = outcome?.errorMessage ?: "Could not return to your home screen."
+                )
+            }
+        }
 
         AssistantAction.GoBack -> accessibilityExecutor.performGlobalNavigation(
             globalAction = AccessibilityService.GLOBAL_ACTION_BACK,

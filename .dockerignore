@@ -1,0 +1,12 @@
+.git
+.gradle
+.kotlin
+.idea
+app/build
+build
+keystore
+local.properties
+.env
+*.jks
+*.keystore
+node_modules

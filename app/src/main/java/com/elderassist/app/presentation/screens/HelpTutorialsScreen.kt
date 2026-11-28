@@ -113,14 +113,14 @@ fun HelpTutorialsScreen(
                 badgeBg = MaterialTheme.colorScheme.primaryContainer,
                 badgeTint = MaterialTheme.colorScheme.onPrimaryContainer,
                 title = "Set up Master AI",
-                body = "Open the left menu and choose Master AI.\n• Standard commands like Wi-Fi, Bluetooth, and Home work locally without internet.\n• Master AI helps interpret unfamiliar phrases when online.\n• Experimental navigation stays Off unless you explicitly turn it on."
+                body = "Open the left menu and choose Master AI.\n• Standard commands like Wi-Fi, Bluetooth, and Home work locally without internet.\n• Master AI helps interpret unfamiliar phrases when online."
             ),
             GuideItem(
                 icon = Icons.Default.AccessibilityNew,
                 badgeBg = MaterialTheme.colorScheme.secondaryContainer,
                 badgeTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                title = "Allow accessibility",
-                body = "1. Open Permissions & Privacy from the menu.\n2. Tap Set up Accessibility.\n3. Find 'ElderAssist Navigation Helper' and switch it On.\n4. Note: If you installed ElderAssist directly from an APK file on Android 13+, first open Phone Settings -> Apps -> ElderAssist -> ⋮ -> Allow restricted settings."
+                title = "All-in-one permissions",
+                body = "1. When ElderAssist launches, tap Allow All Permissions to grant Microphone, Contacts, and Phone access together.\n2. You can review or manage permissions anytime under Permissions & Privacy in the left menu."
             ),
             GuideItem(
                 icon = Icons.Default.Build,
@@ -143,14 +143,14 @@ fun HelpTutorialsScreen(
                 badgeBg = MaterialTheme.colorScheme.primaryContainer,
                 badgeTint = MaterialTheme.colorScheme.onPrimaryContainer,
                 title = "Master AI सेटअप",
-                body = "बाएँ मेनू से Master AI चुनें।\n• Wi-Fi, Bluetooth और होम जैसे सामान्य निर्देश बिना इंटरनेट के चलते हैं।\n• ऑनलाइन होने पर Master AI अनजान वाक्यों को समझने में मदद करता है।\n• प्रायोगिक नेविगेशन तब तक बंद रहता है जब तक आप इसे चालू न करें।"
+                body = "बाएँ मेनू से Master AI चुनें।\n• Wi-Fi, Bluetooth और होम जैसे सामान्य निर्देश बिना इंटरनेट के चलते हैं।\n• ऑनलाइन होने पर Master AI अनजान वाक्यों को समझने में मदद करता है।"
             ),
             GuideItem(
                 icon = Icons.Default.AccessibilityNew,
                 badgeBg = MaterialTheme.colorScheme.secondaryContainer,
                 badgeTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                title = "एक्सेसिबिलिटी की अनुमति दें",
-                body = "1. मेनू से अनुमतियाँ और गोपनीयता खोलें।\n2. एक्सेसिबिलिटी सेटअप पर टैप करें।\n3. 'ElderAssist Navigation Helper' खोजें और चालू करें।\n4. Android 13+ पर APK से इंस्टॉल करने पर पहले फ़ोन सेटिंग्स -> ऐप्स -> ElderAssist -> ⋮ -> Allow restricted settings चालू करें।"
+                title = "सभी अनुमतियाँ एक साथ",
+                body = "1. ऐप खुलते ही माइक्रोफ़ोन, संपर्क और फ़ोन कॉल के लिए 'सभी अनुमतियाँ दें' दबाएँ।\n2. आप कभी भी बाएँ मेनू के 'गोपनीयता और अनुमतियाँ' से इन्हें देख सकते हैं।"
             ),
             GuideItem(
                 icon = Icons.Default.Build,
@@ -173,14 +173,14 @@ fun HelpTutorialsScreen(
                 badgeBg = MaterialTheme.colorScheme.primaryContainer,
                 badgeTint = MaterialTheme.colorScheme.onPrimaryContainer,
                 title = "Master AI सेटअप",
-                body = "डाव्या मेनूमधून Master AI निवडा.\n• Wi-Fi, Bluetooth आणि होम सारखे नेहमीचे आदेश इंटरनेटशिवाय चालतात.\n• ऑनलाइन असताना Master AI अनोळखी वाक्ये समजण्यास मदत करतो.\n• तुम्ही चालू करेपर्यंत प्रायोगिक नेव्हिगेशन बंद राहते."
+                body = "डाव्या मेनूमधून Master AI निवडा.\n• Wi-Fi, Bluetooth आणि होम सारखे नेहमीचे आदेश इंटरनेटशिवाय चालतात.\n• ऑनलाइन असताना Master AI अनोळखी वाक्ये समजण्यास मदत करतो."
             ),
             GuideItem(
                 icon = Icons.Default.AccessibilityNew,
                 badgeBg = MaterialTheme.colorScheme.secondaryContainer,
                 badgeTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                title = "ॲक्सेसिबिलिटी परवानगी द्या",
-                body = "1. मेनूमधून परवानग्या आणि गोपनीयता उघडा.\n2. ॲक्सेसिबिलिटी सेटअपवर टॅप करा.\n3. 'ElderAssist Navigation Helper' शोधा आणि चालू करा.\n4. Android 13+ वर APK मधून इंस्टॉल केले असल्यास, प्रथम फोन सेटिंग्ज -> ॲप्स -> ElderAssist -> ⋮ -> Allow restricted settings सुरू करा."
+                title = "सर्व परवानग्या एकत्र",
+                body = "1. ॲप सुरू झाल्यावर मायक्रोफोन, संपर्क आणि कॉलसाठी 'सर्व परवानग्या द्या' दाबा.\n2. तुम्ही कधीही डाव्या मेनूमधील 'गोपनीयता आणि परवानग्या' मधून त्या तपासू शकता."
             ),
             GuideItem(
                 icon = Icons.Default.Build,

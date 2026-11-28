@@ -418,7 +418,7 @@ private fun StatusCard(
                 )
             }
             if (state.status == TaskStatus.FAILED &&
-                (!state.isAccessibilityEnabled || !state.hasMicPermission)
+                (!state.hasMicPermission || !state.hasContactsPermission || !state.hasPhoneCallPermission)
             ) {
                 OutlinedButton(
                     onClick = onOpenPermissions,

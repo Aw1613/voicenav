@@ -1160,12 +1160,6 @@ fun PermissionsOnboardingDialog(
                     readyText = AppStrings.permissionGrantedBadge(currentLanguage),
                     neededText = AppStrings.permissionNeededBadge(currentLanguage)
                 )
-                OnboardingPermissionRow(
-                    label = AppStrings.permissionAccessibilityTitle(currentLanguage),
-                    isReady = capabilities.accessibilityEnabled,
-                    readyText = AppStrings.permissionGrantedBadge(currentLanguage),
-                    neededText = AppStrings.permissionNeededBadge(currentLanguage)
-                )
 
                 if (!capabilities.allRuntimePermissionsGranted) {
                     Button(
@@ -1185,48 +1179,6 @@ fun PermissionsOnboardingDialog(
                         Text(
                             text = AppStrings.allowAllPermissionsButton(currentLanguage),
                             style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                if (!capabilities.accessibilityEnabled) {
-                    if (android.os.Build.VERSION.SDK_INT >= 33) {
-                        Text(
-                            text = AppStrings.permissionAccessibilityGoodToKnow(true, currentLanguage),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        OutlinedButton(
-                            onClick = onOpenAppSettings,
-                            shape = CircleShape,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                        ) {
-                            Text(
-                                text = AppStrings.openAppInfoStep1(currentLanguage),
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                    OutlinedButton(
-                        onClick = onOpenAccessibilitySettings,
-                        shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    ) {
-                        Text(
-                            text = AppStrings.setUpAccessibilityButton(currentLanguage),
-                            style = MaterialTheme.typography.labelMedium,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis

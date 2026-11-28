@@ -23,8 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -239,11 +239,11 @@ fun MasterAiScreen(
                         .fillMaxHeight()
                 )
                 CapabilityTile(
-                    icon = Icons.Default.TouchApp,
+                    icon = Icons.Default.Language,
                     iconBg = MaterialTheme.colorScheme.primaryContainer,
                     iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    title = AppStrings.capScreenGuidance(lang),
-                    badge = if (state.isAccessibilityEnabled) AppStrings.availableBadge(lang) else AppStrings.setupNeededBadge(lang),
+                    title = AppStrings.navVoiceLanguage(lang),
+                    badge = AppStrings.availableBadge(lang),
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
@@ -289,76 +289,7 @@ fun MasterAiScreen(
             }
         }
 
-        // 4. Experimental Navigation Card (default OFF)
-        Card(
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.tertiaryContainer
-                        ) {
-                            Text(
-                                text = AppStrings.experimentalBadge(lang),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                            )
-                        }
-                        Text(
-                            text = AppStrings.experimentalNavTitle(lang),
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    Switch(
-                        checked = state.preferences.experimentalAiNavigationEnabled,
-                        onCheckedChange = onToggleExperimentalNav
-                    )
-                }
-
-                Text(
-                    text = AppStrings.experimentalNavSubtitle(lang),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                if (state.preferences.experimentalAiNavigationEnabled && !state.isAccessibilityEnabled) {
-                    Button(
-                        onClick = onOpenAccessibilitySettings,
-                        shape = CircleShape,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp)
-                    ) {
-                        Text(
-                            text = AppStrings.enableAccessibilityButton(lang),
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-        }
-
-        // 5. Connection & language
+        // 4. Connection & language
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = AppStrings.connectionAndLanguageTitle(lang),

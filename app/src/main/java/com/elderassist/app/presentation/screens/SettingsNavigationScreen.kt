@@ -243,9 +243,7 @@ fun SettingsNavigationScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             val navButtons = listOf(
-                Triple(AssistantAction.GoHome, Icons.Default.Home, AppStrings.goHome(currentLanguage)) to ActionId.GO_HOME.code,
-                Triple(AssistantAction.GoBack, Icons.AutoMirrored.Filled.ArrowBack, AppStrings.goBack(currentLanguage)) to ActionId.GO_BACK.code,
-                Triple(AssistantAction.OpenRecents, Icons.Default.ViewCarousel, AppStrings.recentApps(currentLanguage)) to ActionId.OPEN_RECENTS.code
+                Triple(AssistantAction.GoHome, Icons.Default.Home, AppStrings.goHome(currentLanguage)) to ActionId.GO_HOME.code
             )
             navButtons.forEach { (item, tag) ->
                 val (action, icon, label) = item

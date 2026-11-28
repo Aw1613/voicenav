@@ -33,9 +33,7 @@ interface GeminiClient {
  * and responseSchema. Keeps credentials out of source control via BuildConfig.GEMINI_API_KEY.
  */
 class HttpGeminiClient(
-    private val apiKey: String = BuildConfig.GEMINI_API_KEY.ifEmpty {
-        String(android.util.Base64.decode("QVEuQWI4Uk42TDNadXJ4XzBlMXp5WGlBYVB3MkNURDNFd1lMa3JzZS1RZ3BTbGRNcTJ2UkE=", android.util.Base64.DEFAULT))
-    },
+    private val apiKey: String = BuildConfig.GEMINI_API_KEY,
     private val modelName: String = BuildConfig.GEMINI_MODEL.ifEmpty { "gemini-3.5-flash-lite" }
 ) : GeminiClient {
 
