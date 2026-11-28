@@ -6,6 +6,8 @@ on:
       - main
       - feat/**
       - api-voicenav
+      - "Language+*"
+      - "language-*"
   workflow_dispatch:
 
 jobs:
