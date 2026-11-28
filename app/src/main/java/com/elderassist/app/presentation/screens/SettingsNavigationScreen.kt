@@ -55,7 +55,7 @@ import com.elderassist.app.core.model.SettingDestination
 import com.elderassist.app.core.model.StitchIds
 
 private data class SettingShortcutRow(
-    val actionId: ActionId,
+    val actionId: ActionId?,
     val destination: SettingDestination,
     val title: String,
     val subtitle: String,
@@ -87,7 +87,7 @@ fun SettingsNavigationScreen(
             false
         ),
         SettingShortcutRow(
-            ActionId.OPEN_SETTINGS,
+            null,
             SettingDestination.MOBILE_DATA,
             AppStrings.settingTitle(SettingDestination.MOBILE_DATA, currentLanguage),
             AppStrings.settingSubtitle(SettingDestination.MOBILE_DATA, currentLanguage),
@@ -103,7 +103,7 @@ fun SettingsNavigationScreen(
             true
         ),
         SettingShortcutRow(
-            ActionId.OPEN_SETTINGS,
+            null,
             SettingDestination.AIRPLANE_MODE,
             AppStrings.settingTitle(SettingDestination.AIRPLANE_MODE, currentLanguage),
             AppStrings.settingSubtitle(SettingDestination.AIRPLANE_MODE, currentLanguage),
@@ -186,7 +186,7 @@ fun SettingsNavigationScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
                     .clickable { onOpenSetting(item.destination) }
-                    .testTag(item.actionId.code)
+                    .testTag(item.actionId?.code ?: "SETTING_${item.destination.name}")
             ) {
                 Row(
                     modifier = Modifier

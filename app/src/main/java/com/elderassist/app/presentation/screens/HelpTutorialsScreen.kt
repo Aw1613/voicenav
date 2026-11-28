@@ -1,5 +1,7 @@
 package com.elderassist.app.presentation.screens
 
+import com.elderassist.app.core.localization.AppLanguage
+import com.elderassist.app.core.localization.AppStrings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,9 +69,6 @@ private data class GuideItem(
     val title: String,
     val body: String
 )
-
-import com.elderassist.app.core.localization.AppLanguage
-import com.elderassist.app.core.localization.AppStrings
 
 @Composable
 fun HelpTutorialsScreen(
