@@ -23,6 +23,7 @@ import com.elderassist.app.intelligence.GeminiClient
 import com.elderassist.app.intelligence.GeminiIntentInterpreter
 import com.elderassist.app.intelligence.GeneralNavigationAgent
 import com.elderassist.app.intelligence.HttpGeminiClient
+import com.elderassist.app.intelligence.GeminiEntityMatcher
 import com.elderassist.app.permissions.PermissionStateRepository
 import com.elderassist.app.settings.AppSettings
 
@@ -30,15 +31,18 @@ class AppContainer(context: Context) {
     val appSettings = AppSettings(context)
     val historyRepository = ActivityHistoryRepository.create(context)
 
+    val geminiClient: GeminiClient = HttpGeminiClient()
+    val geminiEntityMatcher = GeminiEntityMatcher(geminiClient)
+
     private val speechProvider = AndroidSpeechRecognizerProvider(context)
     private val ttsSpeaker = TextToSpeechSpeaker(context)
     val voiceSessionManager = VoiceSessionManager(speechProvider, ttsSpeaker)
 
-    val intentExecutor = IntentExecutor(context)
+    val intentExecutor = IntentExecutor(context, geminiEntityMatcher)
     private val settingsHandler = SettingsActionHandler(intentExecutor)
 
     val contactsRepository = ContactsRepository(context)
-    private val contactsHandler = ContactsActionHandler(contactsRepository, intentExecutor)
+    private val contactsHandler = ContactsActionHandler(contactsRepository, intentExecutor, geminiEntityMatcher)
 
     private val treeReader = AccessibilityTreeReader()
     private val accessibilityExecutor = AccessibilityExecutor(treeReader)
@@ -56,7 +60,6 @@ class AppContainer(context: Context) {
     )
     val taskRunner = TaskRunner(actionDispatcher, ActionVerifier())
 
-    val geminiClient: GeminiClient = HttpGeminiClient()
     val geminiIntentInterpreter = GeminiIntentInterpreter(geminiClient)
     val generalNavigationAgent = GeneralNavigationAgent(
         geminiClient = geminiClient,

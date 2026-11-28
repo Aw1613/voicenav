@@ -48,6 +48,7 @@ fun PermissionsPrivacyScreen(
     onOpenAppSettings: () -> Unit
 ) {
     val caps = state.capabilities
+    val lang = state.preferences.appLanguage
 
     Column(
         modifier = Modifier
@@ -85,7 +86,7 @@ fun PermissionsPrivacyScreen(
                         )
                     }
                     Text(
-                        text = "Your Privacy First",
+                        text = AppStrings.privacyTitle(lang),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
@@ -97,7 +98,7 @@ fun PermissionsPrivacyScreen(
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
-                            text = "Protected",
+                            text = AppStrings.appSettingsSafeBadge(lang),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
@@ -106,7 +107,7 @@ fun PermissionsPrivacyScreen(
                 }
 
                 Text(
-                    text = "ElderAssist uses your request and only the screen details needed to help. It does not keep unnecessary screen contents or contact phone numbers in history.",
+                    text = AppStrings.privacyBannerDesc(lang),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

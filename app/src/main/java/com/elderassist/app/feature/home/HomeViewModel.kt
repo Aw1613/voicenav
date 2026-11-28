@@ -1008,7 +1008,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             } else {
                 AssistantMode.DETERMINISTIC
             },
-            confirmationGranted = confirmationGranted
+            confirmationGranted = confirmationGranted,
+            appLanguage = s.preferences.appLanguage
         )
     }
 

@@ -62,6 +62,7 @@ fun ActivityHistoryScreen(
 
     val todayEvents = state.activityHistory.filter { DateUtils.isToday(it.occurredAtEpochMs) }
     val earlierEvents = state.activityHistory.filterNot { DateUtils.isToday(it.occurredAtEpochMs) }
+    val lang = state.preferences.appLanguage
 
     Column(
         modifier = Modifier
@@ -71,14 +72,14 @@ fun ActivityHistoryScreen(
             .testTag(StitchIds.SCR_07),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        // Fixed UI misalignment: clean header spacing & Clear history pill alignment
+        // Clean header spacing & Clear history button
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Activity History",
+                text = AppStrings.historyTitle(lang),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
@@ -94,7 +95,7 @@ fun ActivityHistoryScreen(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Clear history",
+                        text = AppStrings.clearHistoryButton(lang),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -121,12 +122,12 @@ fun ActivityHistoryScreen(
                         modifier = Modifier.size(40.dp)
                     )
                     Text(
-                        text = "No activity yet",
+                        text = AppStrings.emptyHistoryMessage(lang),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Sanitized summaries of actions you run will appear here—never raw phone numbers or screen contents.",
+                        text = AppStrings.emptyHistorySubtitle(lang),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

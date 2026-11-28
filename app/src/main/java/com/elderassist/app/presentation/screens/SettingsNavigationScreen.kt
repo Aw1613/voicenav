@@ -20,14 +20,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AccessibilityNew
+import androidx.compose.material.icons.filled.AirplanemodeActive
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Brightness6
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.RecordVoiceOver
+import androidx.compose.material.icons.filled.SignalCellularAlt
 import androidx.compose.material.icons.filled.ViewCarousel
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.Card
@@ -41,12 +42,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.elderassist.app.core.localization.AppLanguage
+import com.elderassist.app.core.localization.AppStrings
 import com.elderassist.app.core.model.ActionId
 import com.elderassist.app.core.model.AssistantAction
 import com.elderassist.app.core.model.SettingDestination
@@ -63,17 +65,83 @@ private data class SettingShortcutRow(
 
 @Composable
 fun SettingsNavigationScreen(
+    currentLanguage: AppLanguage = AppLanguage.ENGLISH,
     onOpenSetting: (SettingDestination) -> Unit,
     onGlobalNav: (AssistantAction) -> Unit
 ) {
     val rows = listOf(
-        SettingShortcutRow(ActionId.OPEN_WIFI, SettingDestination.WIFI, "Wi-Fi", "Connect to a network", Icons.Default.Wifi, false),
-        SettingShortcutRow(ActionId.OPEN_BLUETOOTH, SettingDestination.BLUETOOTH, "Bluetooth", "Connect devices", Icons.Default.Bluetooth, false),
-        SettingShortcutRow(ActionId.OPEN_HOTSPOT, SettingDestination.HOTSPOT, "Mobile hotspot", "Share your internet", Icons.Default.WifiTethering, true),
-        SettingShortcutRow(ActionId.OPEN_DISPLAY, SettingDestination.DISPLAY, "Display", "Brightness and text size", Icons.Default.Brightness6, true),
-        SettingShortcutRow(ActionId.OPEN_SOUND, SettingDestination.SOUND, "Sound", "Volume and audio", Icons.AutoMirrored.Filled.VolumeUp, false),
-        SettingShortcutRow(ActionId.OPEN_ACCESSIBILITY, SettingDestination.ACCESSIBILITY, "Accessibility", "Display and controls", Icons.Default.AccessibilityNew, true),
-        SettingShortcutRow(ActionId.OPEN_BATTERY, SettingDestination.BATTERY, "Battery", "Power and battery use", Icons.Default.BatteryChargingFull, true)
+        SettingShortcutRow(
+            ActionId.OPEN_WIFI,
+            SettingDestination.WIFI,
+            AppStrings.settingTitle(SettingDestination.WIFI, currentLanguage),
+            AppStrings.settingSubtitle(SettingDestination.WIFI, currentLanguage),
+            Icons.Default.Wifi,
+            false
+        ),
+        SettingShortcutRow(
+            ActionId.OPEN_BLUETOOTH,
+            SettingDestination.BLUETOOTH,
+            AppStrings.settingTitle(SettingDestination.BLUETOOTH, currentLanguage),
+            AppStrings.settingSubtitle(SettingDestination.BLUETOOTH, currentLanguage),
+            Icons.Default.Bluetooth,
+            false
+        ),
+        SettingShortcutRow(
+            ActionId.OPEN_SETTINGS,
+            SettingDestination.MOBILE_DATA,
+            AppStrings.settingTitle(SettingDestination.MOBILE_DATA, currentLanguage),
+            AppStrings.settingSubtitle(SettingDestination.MOBILE_DATA, currentLanguage),
+            Icons.Default.SignalCellularAlt,
+            true
+        ),
+        SettingShortcutRow(
+            ActionId.OPEN_HOTSPOT,
+            SettingDestination.HOTSPOT,
+            AppStrings.settingTitle(SettingDestination.HOTSPOT, currentLanguage),
+            AppStrings.settingSubtitle(SettingDestination.HOTSPOT, currentLanguage),
+            Icons.Default.WifiTethering,
+            true
+        ),
+        SettingShortcutRow(
+            ActionId.OPEN_SETTINGS,
+            SettingDestination.AIRPLANE_MODE,
+            AppStrings.settingTitle(SettingDestination.AIRPLANE_MODE, currentLanguage),
+            AppStrings.settingSubtitle(SettingDestination.AIRPLANE_MODE, currentLanguage),
+            Icons.Default.AirplanemodeActive,
+            false
+        ),
+        SettingShortcutRow(
+            ActionId.OPEN_DISPLAY,
+            SettingDestination.DISPLAY,
+            AppStrings.settingTitle(SettingDestination.DISPLAY, currentLanguage),
+            AppStrings.settingSubtitle(SettingDestination.DISPLAY, currentLanguage),
+            Icons.Default.Brightness6,
+            true
+        ),
+        SettingShortcutRow(
+            ActionId.OPEN_SOUND,
+            SettingDestination.SOUND,
+            AppStrings.settingTitle(SettingDestination.SOUND, currentLanguage),
+            AppStrings.settingSubtitle(SettingDestination.SOUND, currentLanguage),
+            Icons.AutoMirrored.Filled.VolumeUp,
+            false
+        ),
+        SettingShortcutRow(
+            ActionId.OPEN_ACCESSIBILITY,
+            SettingDestination.ACCESSIBILITY,
+            AppStrings.settingTitle(SettingDestination.ACCESSIBILITY, currentLanguage),
+            AppStrings.settingSubtitle(SettingDestination.ACCESSIBILITY, currentLanguage),
+            Icons.Default.AccessibilityNew,
+            true
+        ),
+        SettingShortcutRow(
+            ActionId.OPEN_BATTERY,
+            SettingDestination.BATTERY,
+            AppStrings.settingTitle(SettingDestination.BATTERY, currentLanguage),
+            AppStrings.settingSubtitle(SettingDestination.BATTERY, currentLanguage),
+            Icons.Default.BatteryChargingFull,
+            true
+        )
     )
 
     Column(
@@ -86,13 +154,13 @@ fun SettingsNavigationScreen(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = "Settings & Navigation",
+                text = AppStrings.quickSettingsTitle(currentLanguage),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() }
             )
             Text(
-                text = "Choose a setting, or ask ElderAssist to find it.",
+                text = AppStrings.navSettings(currentLanguage),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -166,7 +234,7 @@ fun SettingsNavigationScreen(
 
         // System Navigation (ACT-13, ACT-14, ACT-15)
         Text(
-            text = "Phone Navigation",
+            text = AppStrings.navigationControlsTitle(currentLanguage),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -183,7 +251,7 @@ fun SettingsNavigationScreen(
                     .testTag(ActionId.GO_HOME.code)
             ) {
                 Icon(imageVector = Icons.Default.Home, contentDescription = null)
-                Text(" Home", style = MaterialTheme.typography.labelMedium)
+                Text(" ${AppStrings.goHome(currentLanguage)}", style = MaterialTheme.typography.labelMedium)
             }
             OutlinedButton(
                 onClick = { onGlobalNav(AssistantAction.GoBack) },
@@ -194,7 +262,7 @@ fun SettingsNavigationScreen(
                     .testTag(ActionId.GO_BACK.code)
             ) {
                 Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                Text(" Back", style = MaterialTheme.typography.labelMedium)
+                Text(" ${AppStrings.goBack(currentLanguage)}", style = MaterialTheme.typography.labelMedium)
             }
             OutlinedButton(
                 onClick = { onGlobalNav(AssistantAction.OpenRecents) },
@@ -205,39 +273,7 @@ fun SettingsNavigationScreen(
                     .testTag(ActionId.OPEN_RECENTS.code)
             ) {
                 Icon(imageVector = Icons.Default.ViewCarousel, contentDescription = null)
-                Text(" Recent", style = MaterialTheme.typography.labelMedium)
-            }
-        }
-
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.RecordVoiceOver,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Text(
-                    text = "Tip: Tap Ask ElderAssist below and say \"Make my text bigger\" or \"Open Wi-Fi\".",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                Text(" ${AppStrings.recentApps(currentLanguage)}", style = MaterialTheme.typography.labelMedium)
             }
         }
 

@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.elderassist.app.core.localization.AppLanguage
+import com.elderassist.app.core.localization.AppStrings
 import com.elderassist.app.core.model.ActionId
 import com.elderassist.app.core.model.StitchIds
 import com.elderassist.app.feature.home.HomeUiState
@@ -71,19 +72,19 @@ fun VoiceLanguageScreen(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = "Voice & Language",
+                text = AppStrings.navVoiceLanguage(currentLang),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() }
             )
             Text(
-                text = "Adjust how ElderAssist listens and speaks with you.",
+                text = AppStrings.greetingSubtitle(currentLang),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        // Speech provider status card (fixed title: no "Android speech r..." clipping)
+        // Speech provider status card
         Card(
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -118,9 +119,9 @@ fun VoiceLanguageScreen(
                     )
                     Text(
                         text = if (state.isSpeechRecognitionAvailable) {
-                            "Ready for voice commands"
+                            AppStrings.readyToHelp(currentLang)
                         } else {
-                            "Speech service unavailable — type fallback active"
+                            "Fallback"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -132,7 +133,7 @@ fun VoiceLanguageScreen(
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Text(
-                        text = if (state.isSpeechRecognitionAvailable) "Active" else "Fallback",
+                        text = if (state.isSpeechRecognitionAvailable) AppStrings.permissionGrantedBadge(currentLang) else "Fallback",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -152,12 +153,12 @@ fun VoiceLanguageScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Microphone Check",
+                    text = AppStrings.micTestTitle(currentLang),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Make sure your voice comes through clearly.",
+                    text = AppStrings.micTestDesc(currentLang),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -177,7 +178,7 @@ fun VoiceLanguageScreen(
                     Icon(imageVector = Icons.Default.Mic, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (state.isListening) "Listening... Tap to stop" else "Test microphone",
+                        text = if (state.isListening) AppStrings.listeningTapToStop(currentLang) else AppStrings.testMicButton(currentLang),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -198,7 +199,7 @@ fun VoiceLanguageScreen(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = state.micTestResult ?: "Tap to test your microphone...",
+                            text = state.micTestResult ?: AppStrings.tapToSpeak(currentLang),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -235,7 +236,7 @@ fun VoiceLanguageScreen(
                         )
                     }
                     Text(
-                        text = "Language",
+                        text = AppStrings.selectLanguage(currentLang),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -269,7 +270,7 @@ fun VoiceLanguageScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "Voice recognition and spoken voices depend on your device's installed language support.",
+                        text = AppStrings.selectLanguageSubtitle(currentLang),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -277,7 +278,7 @@ fun VoiceLanguageScreen(
             }
         }
 
-        // Spoken responses, speaking speed, feedback level (fixed pill widths: no "Important actio..." clip)
+        // Spoken responses, speaking speed, feedback level
         Card(
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -307,16 +308,12 @@ fun VoiceLanguageScreen(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Spoken responses",
+                            text = AppStrings.spokenFeedback(currentLang),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = if (state.preferences.ttsEnabled) {
-                                "On — ElderAssist reads replies aloud"
-                            } else {
-                                "Off — visual messages only"
-                            },
+                            text = AppStrings.spokenFeedbackSubtitle(currentLang),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -329,7 +326,7 @@ fun VoiceLanguageScreen(
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Speaking speed",
+                        text = AppStrings.speakingSpeed(currentLang),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -338,7 +335,7 @@ fun VoiceLanguageScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         ChoicePillButton(
-                            label = "Slow",
+                            label = AppStrings.speedLabel(SpeechSpeed.SLOW, currentLang),
                             selected = state.preferences.speechSpeed == SpeechSpeed.SLOW,
                             selectedBg = MaterialTheme.colorScheme.primary,
                             selectedFg = MaterialTheme.colorScheme.onPrimary,
@@ -347,7 +344,7 @@ fun VoiceLanguageScreen(
                             modifier = Modifier.weight(1f)
                         )
                         ChoicePillButton(
-                            label = "Normal",
+                            label = AppStrings.speedLabel(SpeechSpeed.NORMAL, currentLang),
                             selected = state.preferences.speechSpeed == SpeechSpeed.NORMAL,
                             selectedBg = MaterialTheme.colorScheme.primary,
                             selectedFg = MaterialTheme.colorScheme.onPrimary,
@@ -360,7 +357,7 @@ fun VoiceLanguageScreen(
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Feedback level",
+                        text = AppStrings.feedbackLevelTitle(currentLang),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -369,19 +366,19 @@ fun VoiceLanguageScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         ChoicePillButton(
-                            label = "Every action",
-                            selected = state.preferences.feedbackLevel == FeedbackLevel.EVERY_ACTION,
+                            label = AppStrings.feedbackLevelLabel(FeedbackLevel.VERBOSE, currentLang),
+                            selected = state.preferences.feedbackLevel == FeedbackLevel.VERBOSE,
                             selectedBg = MaterialTheme.colorScheme.primary,
                             selectedFg = MaterialTheme.colorScheme.onPrimary,
-                            onClick = { onSelectFeedbackLevel(FeedbackLevel.EVERY_ACTION) },
+                            onClick = { onSelectFeedbackLevel(FeedbackLevel.VERBOSE) },
                             modifier = Modifier.weight(1f)
                         )
                         ChoicePillButton(
-                            label = "Important only",
-                            selected = state.preferences.feedbackLevel == FeedbackLevel.IMPORTANT_ONLY,
+                            label = AppStrings.feedbackLevelLabel(FeedbackLevel.CONCISE, currentLang),
+                            selected = state.preferences.feedbackLevel == FeedbackLevel.CONCISE,
                             selectedBg = MaterialTheme.colorScheme.primary,
                             selectedFg = MaterialTheme.colorScheme.onPrimary,
-                            onClick = { onSelectFeedbackLevel(FeedbackLevel.IMPORTANT_ONLY) },
+                            onClick = { onSelectFeedbackLevel(FeedbackLevel.CONCISE) },
                             modifier = Modifier.weight(1f)
                         )
                     }

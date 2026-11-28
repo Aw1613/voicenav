@@ -68,19 +68,37 @@ private data class GuideItem(
     val body: String
 )
 
+import com.elderassist.app.core.localization.AppLanguage
+import com.elderassist.app.core.localization.AppStrings
+
 @Composable
 fun HelpTutorialsScreen(
+    currentLanguage: AppLanguage = AppLanguage.ENGLISH,
     onListenExample: (String) -> Unit,
     onTryCommand: (String) -> Unit
 ) {
     var activeGuide by remember { mutableStateOf<GuideItem?>(null) }
 
-    val examples = listOf(
-        VoiceExampleItem(Icons.Default.Bluetooth, "Open my Bluetooth settings."),
-        VoiceExampleItem(Icons.Default.Wifi, "Take me to Wi-Fi."),
-        VoiceExampleItem(Icons.Default.Contacts, "Find Rahul in my contacts."),
-        VoiceExampleItem(Icons.Default.FormatSize, "Help me increase text size.")
-    )
+    val examples = when (currentLanguage) {
+        AppLanguage.ENGLISH -> listOf(
+            VoiceExampleItem(Icons.Default.Bluetooth, "Open my Bluetooth settings."),
+            VoiceExampleItem(Icons.Default.Wifi, "Take me to Wi-Fi."),
+            VoiceExampleItem(Icons.Default.Contacts, "Call Rahul."),
+            VoiceExampleItem(Icons.Default.FormatSize, "Make text bigger.")
+        )
+        AppLanguage.HINDI -> listOf(
+            VoiceExampleItem(Icons.Default.Bluetooth, "ब्लूटूथ सेटिंग्स खोलो।"),
+            VoiceExampleItem(Icons.Default.Wifi, "वाई-फ़ाई चालू करो।"),
+            VoiceExampleItem(Icons.Default.Contacts, "राहुल को कॉल करो।"),
+            VoiceExampleItem(Icons.Default.FormatSize, "अक्षर बड़े करो।")
+        )
+        AppLanguage.MARATHI -> listOf(
+            VoiceExampleItem(Icons.Default.Bluetooth, "ब्लूटूथ सेटिंग्ज उघडा."),
+            VoiceExampleItem(Icons.Default.Wifi, "वाय-फाय सुरू करा."),
+            VoiceExampleItem(Icons.Default.Contacts, "राहुल यांना कॉल करा."),
+            VoiceExampleItem(Icons.Default.FormatSize, "अक्षरे मोठी करा.")
+        )
+    }
 
     val guides = listOf(
         GuideItem(
@@ -146,13 +164,13 @@ fun HelpTutorialsScreen(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Help & Tutorials",
+                        text = AppStrings.helpTitle(currentLanguage),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.semantics { heading() }
                     )
                     Text(
-                        text = "Tap Listen to hear an example, or open a step-by-step guide.",
+                        text = AppStrings.helpSubtitle(currentLanguage),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

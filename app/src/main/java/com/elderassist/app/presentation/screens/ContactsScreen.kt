@@ -75,6 +75,7 @@ fun ContactsScreen(
     var showCreateDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var renameInitialOldName by remember { mutableStateOf("") }
+    val lang = state.preferences.appLanguage
 
     Column(
         modifier = Modifier
@@ -90,7 +91,7 @@ fun ContactsScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Contacts",
+                text = AppStrings.contactsTitle(lang),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() }
@@ -111,7 +112,7 @@ fun ContactsScreen(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "Safe & Simple",
+                        text = AppStrings.appSettingsSafeBadge(lang),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
@@ -120,7 +121,7 @@ fun ContactsScreen(
         }
 
         Text(
-            text = "Search by name or tap an option below to get started.",
+            text = AppStrings.contactsSubtitle(lang),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -147,7 +148,7 @@ fun ContactsScreen(
                 OutlinedTextField(
                     value = state.contactSearchQuery,
                     onValueChange = onSearchQueryChange,
-                    placeholder = { Text("Search by name", style = MaterialTheme.typography.bodyMedium) },
+                    placeholder = { Text(AppStrings.searchContactsPlaceholder(lang), style = MaterialTheme.typography.bodyMedium) },
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
@@ -178,7 +179,7 @@ fun ContactsScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Contacts permission is needed to search names inside ElderAssist.",
+                        text = AppStrings.permissionRequiredDesc(lang),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -187,7 +188,7 @@ fun ContactsScreen(
                         shape = CircleShape,
                         modifier = Modifier.height(48.dp)
                     ) {
-                        Text("Allow Contacts Access", style = MaterialTheme.typography.labelMedium)
+                        Text(AppStrings.grantPermission(lang), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -202,7 +203,7 @@ fun ContactsScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Matching Contacts",
+                        text = AppStrings.contactsTitle(lang),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -256,7 +257,7 @@ fun ContactsScreen(
         ) {
             Icon(imageVector = Icons.Default.Contacts, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Open Contacts", style = MaterialTheme.typography.labelLarge)
+            Text(text = AppStrings.openContactsAppButton(lang), style = MaterialTheme.typography.labelLarge)
         }
 
         // Live disambiguation card if voice triggered multiple contact matches

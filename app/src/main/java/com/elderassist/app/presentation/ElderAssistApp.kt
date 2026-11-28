@@ -80,6 +80,7 @@ fun ElderAssistApp(
             drawerContent = {
                 ElderAssistDrawer(
                     currentRoute = currentRoute,
+                    currentLanguage = currentLanguage,
                     onSelectRoute = ::navigateTo
                 )
             }
@@ -88,13 +89,10 @@ fun ElderAssistApp(
                 modifier = Modifier.blur(if (showLanguageDialog) 12.dp else 0.dp),
                 topBar = {
                     ElderAssistTopBar(
-                        title = if (currentRoute == ElderAssistRoute.HOME) {
-                            AppStrings.voiceGuide(currentLanguage)
-                        } else {
-                            currentRoute.label
-                        },
+                        title = AppStrings.routeTitle(currentRoute, currentLanguage),
                         isMasterAiReady = state.preferences.masterAiEnabled,
                         isListening = state.isListening,
+                        currentLanguage = currentLanguage,
                         onMenuClick = { scope.launch { drawerState.open() } },
                         onHelpClick = { navigateTo(ElderAssistRoute.HELP) },
                         onProfileClick = { navigateTo(ElderAssistRoute.PRIVACY) }
@@ -138,6 +136,7 @@ fun ElderAssistApp(
 
                         composable(ElderAssistRoute.SETTINGS_NAV.route) {
                             SettingsNavigationScreen(
+                                currentLanguage = currentLanguage,
                                 onOpenSetting = viewModel::openQuickSetting,
                                 onGlobalNav = viewModel::triggerGlobalAction
                             )
@@ -187,6 +186,7 @@ fun ElderAssistApp(
 
                         composable(ElderAssistRoute.HELP.route) {
                             HelpTutorialsScreen(
+                                currentLanguage = currentLanguage,
                                 onListenExample = viewModel::speakExamplePhrase,
                                 onTryCommand = { phrase ->
                                     navigateTo(ElderAssistRoute.HOME)
@@ -234,6 +234,7 @@ fun ElderAssistApp(
             state.pendingConfirmation?.let { pending ->
                 ContactWriteConfirmationDialog(
                     pending = pending,
+                    currentLanguage = currentLanguage,
                     onConfirm = viewModel::confirmPendingAction,
                     onCancel = viewModel::cancelPendingAction
                 )

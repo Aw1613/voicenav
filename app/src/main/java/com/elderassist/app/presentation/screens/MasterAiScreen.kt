@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import com.elderassist.app.core.model.StitchIds
 import com.elderassist.app.feature.home.HomeUiState
 
+import com.elderassist.app.core.localization.AppStrings
+
 @Composable
 fun MasterAiScreen(
     state: HomeUiState,
@@ -57,6 +59,7 @@ fun MasterAiScreen(
     onOpenAccessibilitySettings: () -> Unit
 ) {
     val masterEnabled = state.preferences.masterAiEnabled
+    val lang = state.preferences.appLanguage
 
     Column(
         modifier = Modifier
@@ -68,13 +71,13 @@ fun MasterAiScreen(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = "Your phone helper",
+                text = AppStrings.masterAiTitle(lang),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() }
             )
             Text(
-                text = "Ask by voice or type. You stay in control.",
+                text = AppStrings.masterAiToggleSubtitle(lang),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

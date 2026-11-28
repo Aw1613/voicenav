@@ -34,7 +34,8 @@ data class ExecutionContext(
     val mode: AssistantMode,
     val currentSnapshot: ScreenSnapshot? = null,
     val confirmationGranted: Boolean = false,
-    val currentStep: Int = 0
+    val currentStep: Int = 0,
+    val appLanguage: com.elderassist.app.core.localization.AppLanguage = com.elderassist.app.core.localization.AppLanguage.ENGLISH
 )
 
 sealed interface ActionExecutionResult {

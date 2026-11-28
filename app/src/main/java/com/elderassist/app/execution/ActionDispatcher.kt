@@ -68,8 +68,17 @@ class ActionDispatcher(
             }
         }
 
-        is AssistantAction.PlaceCall -> contactsHandler.callContact(action.recipient)
-        is AssistantAction.PlaceWhatsAppCall -> contactsHandler.callWhatsAppContact(action.recipient, action.isVideo)
+        is AssistantAction.PlaceCall -> contactsHandler.callContact(
+            recipient = action.recipient,
+            confirmationGranted = context.confirmationGranted,
+            appLanguage = context.appLanguage
+        )
+        is AssistantAction.PlaceWhatsAppCall -> contactsHandler.callWhatsAppContact(
+            recipient = action.recipient,
+            isVideo = action.isVideo,
+            confirmationGranted = context.confirmationGranted,
+            appLanguage = context.appLanguage
+        )
 
         AssistantAction.GoHome -> accessibilityExecutor.performGlobalNavigation(
             globalAction = AccessibilityService.GLOBAL_ACTION_HOME,

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.provider.ContactsContract
 import android.provider.Settings
 import com.elderassist.app.core.model.SettingDestination
+import com.elderassist.app.intelligence.GeminiEntityMatcher
 
 data class IntentLaunchOutcome(
     val launched: Boolean,
@@ -14,7 +15,10 @@ data class IntentLaunchOutcome(
     val errorMessage: String? = null
 )
 
-class IntentExecutor(private val context: Context) {
+class IntentExecutor(
+    private val context: Context,
+    private val geminiEntityMatcher: GeminiEntityMatcher? = null
+) {
 
     fun openSetting(destination: SettingDestination): IntentLaunchOutcome {
         val candidateActions = when (destination) {
@@ -302,6 +306,22 @@ class IntentExecutor(private val context: Context) {
                 if (launchIntent != null) {
                     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     return launchIntent(launchIntent, "Could not launch ${partialMatch.loadLabel(pm)}.")
+                }
+            }
+
+            // 11. Gemini AI Character & Phonetic String Matching across all installed applications
+            val allLabels = activities.map { it.loadLabel(pm).toString().trim() }.distinct()
+            val matchedLabel = geminiEntityMatcher?.matchApp(appName, allLabels)
+            if (matchedLabel != null) {
+                val matchedActivity = activities.firstOrNull {
+                    it.loadLabel(pm).toString().trim().equals(matchedLabel, ignoreCase = true)
+                }
+                if (matchedActivity != null) {
+                    val launchIntent = pm.getLaunchIntentForPackage(matchedActivity.activityInfo.packageName)
+                    if (launchIntent != null) {
+                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        return launchIntent(launchIntent, "Could not launch ${matchedActivity.loadLabel(pm)}.")
+                    }
                 }
             }
         } catch (_: Exception) {}

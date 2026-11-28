@@ -61,6 +61,8 @@ import com.elderassist.app.feature.home.HomeUiState
 import com.elderassist.app.settings.AppTextScale
 import com.elderassist.app.settings.AppThemeMode
 
+import com.elderassist.app.core.localization.AppStrings
+
 @Composable
 fun AppSettingsScreen(
     state: HomeUiState,
@@ -73,6 +75,7 @@ fun AppSettingsScreen(
     onResetPreferences: () -> Unit
 ) {
     var showResetConfirm by remember { mutableStateOf(false) }
+    val lang = state.preferences.appLanguage
 
     Column(
         modifier = Modifier
@@ -99,7 +102,7 @@ fun AppSettingsScreen(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "Safe & Reversible",
+                        text = AppStrings.appSettingsSafeBadge(lang),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -107,14 +110,14 @@ fun AppSettingsScreen(
             }
 
             Text(
-                text = "App Settings",
+                text = AppStrings.navAppSettings(lang),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() }
             )
 
             Text(
-                text = "App-only preferences. These do not change your phone settings.",
+                text = AppStrings.appSettingsSubtitle(lang),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -122,7 +125,7 @@ fun AppSettingsScreen(
 
         // Appearance
         Text(
-            text = "Appearance",
+            text = AppStrings.appearance(lang),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -146,7 +149,7 @@ fun AppSettingsScreen(
                         tint = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     Text(
-                        text = "Theme",
+                        text = AppStrings.theme(lang),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -195,7 +198,7 @@ fun AppSettingsScreen(
                                         Spacer(modifier = Modifier.width(4.dp))
                                     }
                                     Text(
-                                        text = mode.label,
+                                        text = AppStrings.themeLabel(mode, lang),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = if (selected) {
                                             MaterialTheme.colorScheme.onSecondaryContainer
@@ -225,7 +228,7 @@ fun AppSettingsScreen(
                             tint = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = "App text size",
+                            text = AppStrings.textSize(lang),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -235,7 +238,7 @@ fun AppSettingsScreen(
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
-                            text = state.preferences.textScale.label,
+                            text = AppStrings.textScaleLabel(state.preferences.textScale, lang),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -243,7 +246,7 @@ fun AppSettingsScreen(
                     }
                 }
 
-                // Fixed UI misalignment: balanced segmented pill labels ("Default" / "Large" / "XL")
+                // Balanced segmented pill labels
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -257,11 +260,6 @@ fun AppSettingsScreen(
                     ) {
                         AppTextScale.entries.forEach { scale ->
                             val selected = state.preferences.textScale == scale
-                            val shortLabel = when (scale) {
-                                AppTextScale.DEFAULT -> "Default"
-                                AppTextScale.LARGE -> "Large"
-                                AppTextScale.EXTRA_LARGE -> "Largest"
-                            }
                             Surface(
                                 shape = CircleShape,
                                 color = if (selected) {
@@ -276,7 +274,7 @@ fun AppSettingsScreen(
                                     .clickable { onSelectTextScale(scale) }
                             ) {
                                 Text(
-                                    text = shortLabel,
+                                    text = AppStrings.textScaleLabel(scale, lang),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
@@ -292,7 +290,7 @@ fun AppSettingsScreen(
 
         // Sound & Touch
         Text(
-            text = "Sound & Touch",
+            text = AppStrings.settingTitle(com.elderassist.app.core.model.SettingDestination.SOUND, lang),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -310,8 +308,8 @@ fun AppSettingsScreen(
                     icon = Icons.Default.Vibration,
                     iconBg = MaterialTheme.colorScheme.secondaryContainer,
                     iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    title = "Haptics",
-                    subtitle = "Gentle vibration on tap",
+                    title = AppStrings.vibration(lang),
+                    subtitle = AppStrings.vibrationSubtitle(lang),
                     checked = state.preferences.hapticsEnabled,
                     onCheckedChange = onToggleHaptics
                 )
@@ -320,13 +318,12 @@ fun AppSettingsScreen(
                     icon = Icons.Default.RecordVoiceOver,
                     iconBg = MaterialTheme.colorScheme.primaryContainer,
                     iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    title = "Spoken responses",
-                    subtitle = "Read answers aloud",
+                    title = AppStrings.spokenFeedback(lang),
+                    subtitle = AppStrings.spokenFeedbackSubtitle(lang),
                     checked = state.preferences.ttsEnabled,
                     onCheckedChange = onToggleTts
                 )
 
-                // Fixed UI misalignment: Full "Default language" without clipping
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -342,7 +339,7 @@ fun AppSettingsScreen(
                         tint = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     Text(
-                        text = "Default language",
+                        text = AppStrings.selectLanguage(lang),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
@@ -356,11 +353,7 @@ fun AppSettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (state.preferences.speechLanguageTag.startsWith("hi")) {
-                                    "Hindi"
-                                } else {
-                                    "English"
-                                },
+                                text = lang.displayName,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -377,7 +370,7 @@ fun AppSettingsScreen(
 
         // Notifications & About
         Text(
-            text = "Notifications & About",
+            text = AppStrings.notifications(lang),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -395,13 +388,12 @@ fun AppSettingsScreen(
                     icon = Icons.Default.Notifications,
                     iconBg = MaterialTheme.colorScheme.secondaryContainer,
                     iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    title = "Notifications",
-                    subtitle = "Gentle reminders & alerts",
+                    title = AppStrings.notifications(lang),
+                    subtitle = AppStrings.notificationsSubtitle(lang),
                     checked = state.preferences.notificationsEnabled,
                     onCheckedChange = onToggleNotifications
                 )
 
-                // Fixed UI misalignment: Full "About ElderAssist" without clipping
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -446,11 +438,11 @@ fun AppSettingsScreen(
         ) {
             Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Reset preferences", style = MaterialTheme.typography.labelLarge)
+            Text(AppStrings.resetPreferences(lang), style = MaterialTheme.typography.labelLarge)
         }
 
         Text(
-            text = "Does not change phone settings or delete contacts.",
+            text = AppStrings.appSettingsSubtitle(lang),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -463,16 +455,16 @@ fun AppSettingsScreen(
     if (showResetConfirm) {
         AlertDialog(
             onDismissRequest = { showResetConfirm = false },
-            title = { Text("Reset app preferences?", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(AppStrings.resetDialogTitle(lang), style = MaterialTheme.typography.headlineSmall) },
             text = {
                 Text(
-                    text = "This restores theme, text size, language, and speech preferences to defaults.",
+                    text = AppStrings.resetDialogMessage(lang),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
             dismissButton = {
                 OutlinedButton(onClick = { showResetConfirm = false }) {
-                    Text("Cancel")
+                    Text(AppStrings.cancel(lang))
                 }
             },
             confirmButton = {
@@ -482,7 +474,7 @@ fun AppSettingsScreen(
                         onResetPreferences()
                     }
                 ) {
-                    Text("Reset")
+                    Text(AppStrings.confirm(lang))
                 }
             }
         )

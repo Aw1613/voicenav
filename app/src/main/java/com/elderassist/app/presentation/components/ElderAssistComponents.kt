@@ -105,6 +105,7 @@ fun ElderAssistTopBar(
     title: String,
     isMasterAiReady: Boolean,
     isListening: Boolean,
+    currentLanguage: AppLanguage = AppLanguage.ENGLISH,
     onMenuClick: () -> Unit,
     onHelpClick: () -> Unit,
     onProfileClick: () -> Unit
@@ -157,9 +158,9 @@ fun ElderAssistTopBar(
                 else -> MaterialTheme.colorScheme.outline
             }
             val statusLabel = when {
-                isListening -> "Listening"
-                isMasterAiReady -> "Ready"
-                else -> "Paused"
+                isListening -> AppStrings.listeningNow(currentLanguage)
+                isMasterAiReady -> AppStrings.readyToHelp(currentLanguage)
+                else -> AppStrings.paused(currentLanguage)
             }
 
             Surface(
@@ -221,6 +222,7 @@ fun ElderAssistTopBar(
 @Composable
 fun ElderAssistDrawer(
     currentRoute: ElderAssistRoute,
+    currentLanguage: AppLanguage = AppLanguage.ENGLISH,
     onSelectRoute: (ElderAssistRoute) -> Unit
 ) {
     ModalDrawerSheet(
@@ -240,7 +242,7 @@ fun ElderAssistDrawer(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
             )
             Text(
-                text = "Voice & Navigation Guide",
+                text = AppStrings.voiceGuide(currentLanguage),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 12.dp)
@@ -251,15 +253,15 @@ fun ElderAssistDrawer(
             Spacer(modifier = Modifier.height(6.dp))
 
             val drawerItems = listOf(
-                Triple(ElderAssistRoute.HOME, Icons.Default.Home, "Home"),
-                Triple(ElderAssistRoute.MASTER_AI, Icons.Default.AutoAwesome, "Master AI"),
-                Triple(ElderAssistRoute.SETTINGS_NAV, Icons.Default.Tune, "Settings & Navigation"),
-                Triple(ElderAssistRoute.CONTACTS, Icons.Default.Contacts, "Contacts"),
-                Triple(ElderAssistRoute.VOICE_LANGUAGE, Icons.Default.RecordVoiceOver, "Voice & Language"),
-                Triple(ElderAssistRoute.PRIVACY, Icons.Default.Security, "Permissions & Privacy"),
-                Triple(ElderAssistRoute.HISTORY, Icons.Default.History, "Activity History"),
-                Triple(ElderAssistRoute.HELP, Icons.AutoMirrored.Filled.HelpOutline, "Help & Tutorials"),
-                Triple(ElderAssistRoute.APP_SETTINGS, Icons.Default.Settings, "App Settings")
+                Triple(ElderAssistRoute.HOME, Icons.Default.Home, AppStrings.navHome(currentLanguage)),
+                Triple(ElderAssistRoute.MASTER_AI, Icons.Default.AutoAwesome, AppStrings.navMasterAi(currentLanguage)),
+                Triple(ElderAssistRoute.SETTINGS_NAV, Icons.Default.Tune, AppStrings.navSettings(currentLanguage)),
+                Triple(ElderAssistRoute.CONTACTS, Icons.Default.Contacts, AppStrings.navContacts(currentLanguage)),
+                Triple(ElderAssistRoute.VOICE_LANGUAGE, Icons.Default.RecordVoiceOver, AppStrings.navVoiceLanguage(currentLanguage)),
+                Triple(ElderAssistRoute.PRIVACY, Icons.Default.Security, AppStrings.navPrivacy(currentLanguage)),
+                Triple(ElderAssistRoute.HISTORY, Icons.Default.History, AppStrings.navHistory(currentLanguage)),
+                Triple(ElderAssistRoute.HELP, Icons.AutoMirrored.Filled.HelpOutline, AppStrings.navHelp(currentLanguage)),
+                Triple(ElderAssistRoute.APP_SETTINGS, Icons.Default.Settings, AppStrings.navAppSettings(currentLanguage))
             )
 
             drawerItems.forEach { (route, icon, label) ->
@@ -671,7 +673,7 @@ fun VoiceCommandSheet(
                 onValueChange = onManualInputChange,
                 placeholder = {
                     Text(
-                        text = "Type your request here...",
+                        text = AppStrings.typePlaceholder(currentLanguage),
                         style = MaterialTheme.typography.bodySmall
                     )
                 },
@@ -717,14 +719,19 @@ fun VoiceCommandSheet(
 @Composable
 fun ContactWriteConfirmationDialog(
     pending: PendingConfirmation,
+    currentLanguage: AppLanguage = AppLanguage.ENGLISH,
     onConfirm: () -> Unit,
     onCancel: () -> Unit
 ) {
+    val isCall = pending.action is com.elderassist.app.core.model.AssistantAction.PlaceCall ||
+                 pending.action is com.elderassist.app.core.model.AssistantAction.PlaceWhatsAppCall
+    val accentColor = if (isCall) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
+
     Dialog(onDismissRequest = onCancel) {
         Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-            border = BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary),
+            border = BorderStroke(2.dp, accentColor),
             modifier = Modifier.testTag(StitchIds.CMP_06)
         ) {
             Column(
@@ -738,9 +745,9 @@ fun ContactWriteConfirmationDialog(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Warning,
+                        imageVector = if (isCall) Icons.Default.Contacts else Icons.Default.Warning,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary
+                        tint = accentColor
                     )
                     Text(
                         text = pending.title,
@@ -757,7 +764,7 @@ fun ContactWriteConfirmationDialog(
                 )
 
                 Text(
-                    text = "Nothing is saved unless you tap Confirm.",
+                    text = if (isCall) AppStrings.callConfirmationNote(currentLanguage) else AppStrings.nothingSavedNote(currentLanguage),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -777,7 +784,7 @@ fun ContactWriteConfirmationDialog(
                         Icon(imageVector = Icons.Default.Close, contentDescription = null)
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Cancel",
+                            text = AppStrings.cancel(currentLanguage),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -785,6 +792,7 @@ fun ContactWriteConfirmationDialog(
                     Button(
                         onClick = onConfirm,
                         shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
                         modifier = Modifier
                             .weight(1f)
                             .height(56.dp)
@@ -792,7 +800,7 @@ fun ContactWriteConfirmationDialog(
                         Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null)
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Confirm",
+                            text = AppStrings.confirm(currentLanguage),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
