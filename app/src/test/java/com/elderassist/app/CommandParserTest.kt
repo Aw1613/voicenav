@@ -116,4 +116,67 @@ class CommandParserTest {
         val videoCall = (parser.parse("Video call Mom") as ParseOutcome.Matched).action
         assertEquals(AssistantAction.PlaceWhatsAppCall("Mom", isVideo = true), videoCall)
     }
+
+    @Test
+    fun `hindi voice commands match accurately`() {
+        // Mobile data / Net
+        val netOn = (parser.parse("net on karo") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.OpenSetting(SettingDestination.MOBILE_DATA), netOn)
+
+        val dataOn = (parser.parse("data on karo") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.OpenSetting(SettingDestination.MOBILE_DATA), dataOn)
+
+        // Calling
+        val callBhaskar = (parser.parse("bhaskar ko call karo") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.PlaceCall("bhaskar"), callBhaskar)
+
+        val waCallBhaskar = (parser.parse("bhaskar ko whatsapp call karo") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.PlaceWhatsAppCall("bhaskar", isVideo = false), waCallBhaskar)
+
+        val videoCallBhaskar = (parser.parse("bhaskar ko video call karo") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.PlaceWhatsAppCall("bhaskar", isVideo = true), videoCallBhaskar)
+
+        // Navigation & Apps
+        val home = (parser.parse("ghar jao") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.GoHome, home)
+
+        val back = (parser.parse("peeche jao") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.GoBack, back)
+
+        val cancel = (parser.parse("ruk jao") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.Cancel, cancel)
+
+        val openApp = (parser.parse("whatsapp kholo") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.OpenNamedApp("whatsapp"), openApp)
+    }
+
+    @Test
+    fun `marathi voice commands match accurately`() {
+        // Mobile data / Net
+        val netSuru = (parser.parse("net suru kara") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.OpenSetting(SettingDestination.MOBILE_DATA), netSuru)
+
+        val dataSuru = (parser.parse("data suru kara") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.OpenSetting(SettingDestination.MOBILE_DATA), dataSuru)
+
+        // Calling
+        val callBhaskar = (parser.parse("bhaskar la call kara") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.PlaceCall("bhaskar"), callBhaskar)
+
+        val videoCallBhaskar = (parser.parse("bhaskar la video call kara") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.PlaceWhatsAppCall("bhaskar", isVideo = true), videoCallBhaskar)
+
+        // Navigation & Apps
+        val home = (parser.parse("ghari ja") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.GoHome, home)
+
+        val back = (parser.parse("mage ja") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.GoBack, back)
+
+        val cancel = (parser.parse("thamba") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.Cancel, cancel)
+
+        val openApp = (parser.parse("youtube ughada") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.OpenNamedApp("youtube"), openApp)
+    }
 }

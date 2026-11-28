@@ -9,13 +9,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.elderassist.app.core.localization.AppLanguage
+import com.elderassist.app.core.localization.AppStrings
 import com.elderassist.app.core.model.AssistantAction
 import com.elderassist.app.core.model.ElderAssistRoute
 import com.elderassist.app.feature.home.HomeUiState
@@ -24,6 +31,7 @@ import com.elderassist.app.presentation.components.AssistantBar
 import com.elderassist.app.presentation.components.ContactWriteConfirmationDialog
 import com.elderassist.app.presentation.components.ElderAssistDrawer
 import com.elderassist.app.presentation.components.ElderAssistTopBar
+import com.elderassist.app.presentation.components.LanguageSelectionPopup
 import com.elderassist.app.presentation.screens.ActivityHistoryScreen
 import com.elderassist.app.presentation.screens.AppSettingsScreen
 import com.elderassist.app.presentation.screens.ContactsScreen
@@ -44,11 +52,13 @@ fun ElderAssistApp(
     val navController = rememberNavController()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    var showLanguageDialog by remember { mutableStateOf(false) }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRouteString = backStackEntry?.destination?.route ?: ElderAssistRoute.HOME.route
     val currentRoute = ElderAssistRoute.entries.firstOrNull { it.route == currentRouteString }
         ?: ElderAssistRoute.HOME
+    val currentLanguage = state.preferences.appLanguage
 
     fun navigateTo(route: ElderAssistRoute) {
         scope.launch { drawerState.close() }
@@ -75,10 +85,11 @@ fun ElderAssistApp(
             }
         ) {
             Scaffold(
+                modifier = Modifier.blur(if (showLanguageDialog) 12.dp else 0.dp),
                 topBar = {
                     ElderAssistTopBar(
                         title = if (currentRoute == ElderAssistRoute.HOME) {
-                            "Voice Guide"
+                            AppStrings.voiceGuide(currentLanguage)
                         } else {
                             currentRoute.label
                         },
@@ -204,10 +215,12 @@ fun ElderAssistApp(
                         isTextOpen = state.isTextSheetOpen,
                         manualInput = state.manualInput,
                         primaryLabelIdle = if (currentRoute == ElderAssistRoute.HOME) {
-                            "Tap to Speak"
+                            AppStrings.tapToSpeak(currentLanguage)
                         } else {
-                            "Ask ElderAssist"
+                            AppStrings.askElderAssist(currentLanguage)
                         },
+                        currentLanguage = currentLanguage,
+                        onLanguageClick = { showLanguageDialog = true },
                         onMicClick = viewModel::onMicButtonTapped,
                         onToggleText = viewModel::setTextSheetOpen,
                         onManualInputChange = viewModel::onManualInputChanged,
@@ -223,6 +236,18 @@ fun ElderAssistApp(
                     pending = pending,
                     onConfirm = viewModel::confirmPendingAction,
                     onCancel = viewModel::cancelPendingAction
+                )
+            }
+
+            // Language Selection Popup with blurred background dismiss
+            if (showLanguageDialog) {
+                LanguageSelectionPopup(
+                    currentLanguage = currentLanguage,
+                    onSelectLanguage = { selectedLang ->
+                        viewModel.setSpeechLanguageTag(selectedLang.speechTag)
+                        showLanguageDialog = false
+                    },
+                    onDismiss = { showLanguageDialog = false }
                 )
             }
         }

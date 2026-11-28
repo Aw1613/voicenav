@@ -44,7 +44,10 @@ data class UserPreferences(
     val hapticsEnabled: Boolean = true,
     val notificationsEnabled: Boolean = true,
     val setupChecklistDismissed: Boolean = false
-)
+) {
+    val appLanguage: com.elderassist.app.core.localization.AppLanguage
+        get() = com.elderassist.app.core.localization.AppLanguage.fromTagOrCode(speechLanguageTag)
+}
 
 class AppSettings(private val context: Context) {
     private object Keys {

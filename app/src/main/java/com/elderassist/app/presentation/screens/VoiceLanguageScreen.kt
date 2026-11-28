@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.elderassist.app.core.localization.AppLanguage
 import com.elderassist.app.core.model.ActionId
 import com.elderassist.app.core.model.StitchIds
 import com.elderassist.app.feature.home.HomeUiState
@@ -58,7 +59,7 @@ fun VoiceLanguageScreen(
     onSelectSpeed: (SpeechSpeed) -> Unit,
     onSelectFeedbackLevel: (FeedbackLevel) -> Unit
 ) {
-    val isHindi = state.preferences.speechLanguageTag.startsWith("hi")
+    val currentLang = state.preferences.appLanguage
 
     Column(
         modifier = Modifier
@@ -242,24 +243,19 @@ fun VoiceLanguageScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    ChoicePillButton(
-                        label = "English",
-                        selected = !isHindi,
-                        selectedBg = MaterialTheme.colorScheme.secondary,
-                        selectedFg = MaterialTheme.colorScheme.onSecondary,
-                        onClick = { onSelectLanguage("en-IN") },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ChoicePillButton(
-                        label = "Hindi",
-                        selected = isHindi,
-                        selectedBg = MaterialTheme.colorScheme.secondary,
-                        selectedFg = MaterialTheme.colorScheme.onSecondary,
-                        onClick = { onSelectLanguage("hi-IN") },
-                        modifier = Modifier.weight(1f)
-                    )
+                    AppLanguage.entries.forEach { lang ->
+                        val isSelected = currentLang == lang
+                        ChoicePillButton(
+                            label = "${lang.nativeName} (${lang.displayTag})",
+                            selected = isSelected,
+                            selectedBg = MaterialTheme.colorScheme.secondary,
+                            selectedFg = MaterialTheme.colorScheme.onSecondary,
+                            onClick = { onSelectLanguage(lang.speechTag) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
 
                 Row(

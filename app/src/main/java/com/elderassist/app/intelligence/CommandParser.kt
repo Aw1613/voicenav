@@ -41,6 +41,13 @@ class CommandParser {
         val prefixes = listOf(
             "hey elderassist ",
             "ok elderassist ",
+            "kripya ",
+            "krupaya ",
+            "कृपया ",
+            "jara ",
+            "जरा ",
+            "thoda ",
+            "thoda sa ",
             "please ",
             "kindly ",
             "can you ",
@@ -112,7 +119,24 @@ class CommandParser {
             "cancel that",
             "stop it",
             "ruk jao",
-            "band karo"
+            "ruko",
+            "band karo",
+            "roko",
+            "rahne do",
+            "rehne do",
+            "hatao",
+            "thamba",
+            "thamb",
+            "band kara",
+            "radda kara",
+            "थांबा",
+            "रोका",
+            "बंद करा",
+            "रद्द करा",
+            "मागे घ्या",
+            "रुक जाओ",
+            "बंद करो",
+            "हटाओ"
         )
         if (text in exactCancels) return true
         return text.startsWith("stop ") && (text.contains("task") || text.contains("doing"))
@@ -181,8 +205,16 @@ class CommandParser {
                 text.contains("home screen") ||
                 text.contains("take me home") ||
                 text.contains("ghar screen") ||
+                text == "ghar jao" ||
+                text == "ghar chalo" ||
+                text == "ghari ja" ||
+                text == "घर जाओ" ||
+                text == "घरी जा" ||
+                text == "होम स्क्रीन" ||
                 stripped == "home" ||
-                stripped == "go home" -> ParseOutcome.Matched(
+                stripped == "go home" ||
+                stripped == "ghar jao" ||
+                stripped == "ghari ja" -> ParseOutcome.Matched(
                 action = AssistantAction.GoHome,
                 summaryForUser = "Going to the home screen."
             )
@@ -191,8 +223,18 @@ class CommandParser {
                 text == "back" ||
                 text.contains("previous screen") ||
                 text.contains("return to previous") ||
+                text == "peeche jao" ||
+                text == "wapas jao" ||
+                text == "mage ja" ||
+                text == "parat ja" ||
+                text == "पीछे जाओ" ||
+                text == "वापस जाओ" ||
+                text == "मागे जा" ||
+                text == "परत जा" ||
                 stripped == "go back" ||
-                stripped == "back" -> ParseOutcome.Matched(
+                stripped == "back" ||
+                stripped == "peeche jao" ||
+                stripped == "mage ja" -> ParseOutcome.Matched(
                 action = AssistantAction.GoBack,
                 summaryForUser = "Going back to the previous screen."
             )
@@ -201,6 +243,9 @@ class CommandParser {
                 text.contains("recent applications") ||
                 text == "recents" ||
                 text == "show recents" ||
+                text.contains("chaloo apps") ||
+                text.contains("चालू ॲप्स") ||
+                text.contains("सध्याचे ॲप्स") ||
                 stripped == "recents" -> ParseOutcome.Matched(
                 action = AssistantAction.OpenRecents,
                 summaryForUser = "Opening your recent apps."
@@ -303,13 +348,13 @@ class CommandParser {
             }
         }
 
-        // WhatsApp Call / Video Call: "whatsapp call Mom", "whatsapp video call Mom", "video call Rahul"
-        val waCallMatch = Regex(
-            """^(?:please |can you |could you )?(?:whatsapp (?:video )?call|video call on whatsapp|call on whatsapp|video call)(?: to)? ([a-zA-Z0-9+\s\-]{2,40})$"""
+        // WhatsApp Call / Video Call in Hindi/Marathi (Subject first: "bhaskar ko whatsapp call karo" / "bhaskar la video call kara")
+        val waSubjectFirstMatch = Regex(
+            """^(?:kripya |jara |please |can you )?([a-zA-Z0-9\u0900-\u097F+\s\-]{2,40}?)(?: ko| la| को| ला) (?:whatsapp (?:video )?call|video call|audio call|व्हॉट्सॲप कॉल|व्हाट्सएप कॉल|व्हिडिओ कॉल|वीडियो कॉल)(?: karo| kara| lagao| lava| करो| करा| लगाओ| लावा)?$"""
         ).find(text)
-        if (waCallMatch != null) {
-            val target = waCallMatch.groupValues[1].trim()
-            val isVideo = text.contains("video")
+        if (waSubjectFirstMatch != null) {
+            val target = waSubjectFirstMatch.groupValues[1].trim()
+            val isVideo = text.contains("video") || text.contains("व्हिडिओ") || text.contains("वीडियो")
             val callType = if (isVideo) "WhatsApp video call" else "WhatsApp call"
             if (target.isNotEmpty() && !isSettingKeyword(target.lowercase())) {
                 return ParseOutcome.Matched(
@@ -319,9 +364,39 @@ class CommandParser {
             }
         }
 
-        // Call contact or number: "call Rahul", "call Mom", "call 9876543210", "make a call to John"
+        // WhatsApp Call / Video Call in English/Verb first: "whatsapp call Mom", "whatsapp video call Mom", "video call Rahul"
+        val waCallMatch = Regex(
+            """^(?:please |can you |could you |kripya )?(?:whatsapp (?:video )?call|video call on whatsapp|call on whatsapp|video call|व्हॉट्सॲप कॉल|व्हाट्सएप कॉल|व्हिडिओ कॉल|वीडियो कॉल)(?: to| ko| la| को| ला)? ([a-zA-Z0-9\u0900-\u097F+\s\-]{2,40})$"""
+        ).find(text)
+        if (waCallMatch != null) {
+            val target = waCallMatch.groupValues[1].trim()
+            val isVideo = text.contains("video") || text.contains("व्हिडिओ") || text.contains("वीडियो")
+            val callType = if (isVideo) "WhatsApp video call" else "WhatsApp call"
+            if (target.isNotEmpty() && !isSettingKeyword(target.lowercase())) {
+                return ParseOutcome.Matched(
+                    action = AssistantAction.PlaceWhatsAppCall(target, isVideo = isVideo),
+                    summaryForUser = "Starting $callType with $target."
+                )
+            }
+        }
+
+        // Direct Call in Hindi/Marathi (Subject first: "bhaskar ko call karo" / "bhaskar la call kara" / "bhaskar ko phone lagao" / "bhaskar la phone lava")
+        val callSubjectFirstMatch = Regex(
+            """^(?:kripya |jara |please |can you )?([a-zA-Z0-9\u0900-\u097F+\s\-]{2,40}?)(?: ko| la| को| ला) (?:call|phone|कॉल|फोन)(?: karo| kara| lagao| lava| करो| करा| लगाओ| लावा)?$"""
+        ).find(text)
+        if (callSubjectFirstMatch != null) {
+            val target = callSubjectFirstMatch.groupValues[1].trim()
+            if (target.isNotEmpty() && !isSettingKeyword(target.lowercase())) {
+                return ParseOutcome.Matched(
+                    action = AssistantAction.PlaceCall(target),
+                    summaryForUser = "Calling $target."
+                )
+            }
+        }
+
+        // Direct Call in English/Verb first: "call Rahul", "call Mom", "call 9876543210", "make a call to John", "कॉल करो राहुल"
         val callMatch = Regex(
-            """^(?:please |can you |could you )?(?:call|phone|dial|make a call to) ([a-zA-Z0-9+\s\-]{2,40})$"""
+            """^(?:please |can you |could you |kripya )?(?:call|phone|dial|make a call to|कॉल करो|कॉल करा|फोन करो|फोन लावा) ([a-zA-Z0-9\u0900-\u097F+\s\-]{2,40})$"""
         ).find(text)
         if (callMatch != null) {
             val target = callMatch.groupValues[1].trim()
@@ -344,7 +419,22 @@ class CommandParser {
                 text.contains("data usage") ||
                 text.contains("cellular") ||
                 text.contains("sim card") ||
-                text.contains("mobile network") -> ParseOutcome.Matched(
+                text.contains("mobile network") ||
+                text.contains("net on") ||
+                text.contains("data on") ||
+                text.contains("net chalu") ||
+                text.contains("data chalu") ||
+                text.contains("net suru") ||
+                text.contains("data suru") ||
+                text.contains("net open") ||
+                text.contains("data open") ||
+                text.contains("डेटा चालू") ||
+                text.contains("डेटा सुरू") ||
+                text.contains("नेट चालू") ||
+                text.contains("नेट सुरू") ||
+                text.contains("डेटा ऑन") ||
+                text.contains("नेट ऑन") ||
+                text.contains("मोबाइल डेटा") -> ParseOutcome.Matched(
                 action = AssistantAction.OpenSetting(SettingDestination.MOBILE_DATA),
                 summaryForUser = "Opening mobile data settings."
             )
@@ -355,7 +445,11 @@ class CommandParser {
                 text == "airplane" ||
                 text == "aeroplane" ||
                 text.contains("turn on airplane") ||
-                text.contains("open airplane") -> ParseOutcome.Matched(
+                text.contains("open airplane") ||
+                text.contains("विमान मोड") ||
+                text.contains("फ्लाइट मोड") ||
+                text.contains("एरोप्लेन मोड") ||
+                text.contains("हवाई मोड") -> ParseOutcome.Matched(
                 action = AssistantAction.OpenSetting(SettingDestination.AIRPLANE_MODE),
                 summaryForUser = "Opening airplane mode settings."
             )
@@ -367,7 +461,9 @@ class CommandParser {
                 text.contains("connect to internet") ||
                 text.contains("connect to wifi") ||
                 text.contains("hotel wifi") ||
-                text.contains("wireless network") -> ParseOutcome.Matched(
+                text.contains("wireless network") ||
+                text.contains("वायफाय") ||
+                text.contains("वाईफाई") -> ParseOutcome.Matched(
                 action = AssistantAction.OpenSetting(SettingDestination.WIFI),
                 summaryForUser = "Opening Wi-Fi settings."
             )
@@ -376,7 +472,8 @@ class CommandParser {
                 text.contains("blue tooth") ||
                 text.contains("headphone") ||
                 text.contains("hearing aid") ||
-                text.contains("earbud") -> ParseOutcome.Matched(
+                text.contains("earbud") ||
+                text.contains("ब्लूटूथ") -> ParseOutcome.Matched(
                 action = AssistantAction.OpenSetting(SettingDestination.BLUETOOTH),
                 summaryForUser = "Opening Bluetooth settings."
             )
@@ -385,7 +482,8 @@ class CommandParser {
                 text.contains("hot spot") ||
                 text.contains("tether") ||
                 text.contains("share my internet") ||
-                text.contains("connect another phone to my internet") -> ParseOutcome.Matched(
+                text.contains("connect another phone to my internet") ||
+                text.contains("हॉटस्पॉट") -> ParseOutcome.Matched(
                 action = AssistantAction.OpenSetting(SettingDestination.HOTSPOT),
                 summaryForUser = "Opening hotspot and tethering settings."
             )
@@ -398,7 +496,12 @@ class CommandParser {
                 text.contains("make the text bigger") ||
                 text.contains("make writing bigger") ||
                 text.contains("make the writing bigger") ||
-                text.contains("larger text") -> ParseOutcome.Matched(
+                text.contains("larger text") ||
+                text.contains("bada text") ||
+                text.contains("mottha akshar") ||
+                text.contains("मोठे अक्षर") ||
+                text.contains("बड़ा टेक्स्ट") ||
+                text.contains("एक्सेसिबिलिटी") -> ParseOutcome.Matched(
                 action = AssistantAction.OpenSetting(SettingDestination.ACCESSIBILITY),
                 summaryForUser = "Opening Accessibility settings."
             )
@@ -418,7 +521,18 @@ class CommandParser {
                 text.contains("read the text") ||
                 text.contains("make screen") ||
                 text.contains("hurt my eyes") ||
-                text.contains("hurting my eyes") -> ParseOutcome.Matched(
+                text.contains("hurting my eyes") ||
+                text.contains("dikhaayi nahi") ||
+                text.contains("deekh nahi") ||
+                text.contains("roshni badhao") ||
+                text.contains("chamak") ||
+                text.contains("disat nahi") ||
+                text.contains("ujed") ||
+                text.contains("वाचता येत नाही") ||
+                text.contains("दिसत नाही") ||
+                text.contains("उजेड") ||
+                text.contains("रोशनी") ||
+                text.contains("ब्राइटनेस") -> ParseOutcome.Matched(
                 action = AssistantAction.OpenSetting(SettingDestination.DISPLAY),
                 summaryForUser = "Opening Display settings to adjust screen brightness and readability."
             )
@@ -432,7 +546,14 @@ class CommandParser {
                 text.contains("can't hear") ||
                 text.contains("cannot hear") ||
                 text.contains("too quiet") ||
-                text.contains("too soft") -> ParseOutcome.Matched(
+                text.contains("too soft") ||
+                text.contains("awaaz") ||
+                text.contains("aawaz") ||
+                text.contains("sunayi nahi") ||
+                text.contains("aikaat yet nahi") ||
+                text.contains("आवाज") ||
+                text.contains("सुनाई नहीं") ||
+                text.contains("ऐकू येत नाही") -> ParseOutcome.Matched(
                 action = AssistantAction.OpenSetting(SettingDestination.SOUND),
                 summaryForUser = "Opening Sound settings to adjust volume."
             )
@@ -441,7 +562,9 @@ class CommandParser {
                 text.contains("power saver") ||
                 text.contains("phone is dying") ||
                 text.contains("save battery") ||
-                text.contains("low battery") -> ParseOutcome.Matched(
+                text.contains("low battery") ||
+                text.contains("बैटरी") ||
+                text.contains("चार्जिंग") -> ParseOutcome.Matched(
                 action = AssistantAction.OpenSetting(SettingDestination.BATTERY),
                 summaryForUser = "Opening Battery settings."
             )
@@ -450,7 +573,9 @@ class CommandParser {
                 text == "open settings" ||
                 text == "show settings" ||
                 text.contains("phone settings") ||
-                text.contains("device settings") -> ParseOutcome.Matched(
+                text.contains("device settings") ||
+                text.contains("सेटिंग्स") ||
+                text.contains("सेटिंग्ज") -> ParseOutcome.Matched(
                 action = AssistantAction.OpenSetting(SettingDestination.GENERAL_SETTINGS),
                 summaryForUser = "Opening phone settings."
             )
@@ -473,14 +598,25 @@ class CommandParser {
         // 1. Direct standalone app mentions: "whatsapp", "youtube", "camera", etc.
         val directApps = mapOf(
             "whatsapp" to "WhatsApp",
+            "व्हाट्सएप" to "WhatsApp",
+            "व्हॉट्सॲप" to "WhatsApp",
             "youtube" to "YouTube",
+            "यूट्यूब" to "YouTube",
             "messages" to "Messages",
             "message" to "Messages",
             "sms" to "Messages",
+            "मैसेज" to "Messages",
+            "मेसेज" to "Messages",
+            "संदेश" to "Messages",
             "call log" to "Call Log",
+            "कॉल लॉग" to "Call Log",
             "camera" to "Camera",
+            "कैमरा" to "Camera",
+            "कॅमेरा" to "Camera",
             "gallery" to "Photos",
             "photos" to "Photos",
+            "गैलरी" to "Photos",
+            "गॅलरी" to "Photos",
             "chrome" to "Chrome",
             "browser" to "Browser",
             "play store" to "Play Store",
@@ -494,9 +630,35 @@ class CommandParser {
             )
         }
 
-        // 2. Phrased app requests: "open whatsapp", "can you launch youtube please", "open the camera"
+        // 2. Hindi / Marathi phrased app requests: "[app] kholo", "[app] ughada", "[app] chalu karo", "[app] suru kara"
+        val hindiMarathiAppMatch = Regex(
+            """^(?:kripya |jara |please )?([a-zA-Z0-9\u0900-\u097F\s]{2,30}?)(?: ko| la| को| ला)? (?:kholo|ughada|chalu karo|suru kara|खोलो|उघडा|चालू करो|सुरू करा)$"""
+        ).find(normalized)
+        if (hindiMarathiAppMatch != null) {
+            val appCandidate = hindiMarathiAppMatch.groupValues[1].trim()
+            if (!isSettingKeyword(appCandidate) &&
+                appCandidate != "settings" &&
+                appCandidate != "home" &&
+                appCandidate != "recents" &&
+                appCandidate != "back"
+            ) {
+                if (appCandidate == "contacts" || appCandidate == "phonebook" || appCandidate == "संपर्क") {
+                    return ParseOutcome.Matched(
+                        action = AssistantAction.OpenApp(SupportedApp.CONTACTS),
+                        summaryForUser = "Opening Contacts."
+                    )
+                }
+                val prettyName = directApps[appCandidate] ?: appCandidate.toTitleCase()
+                return ParseOutcome.Matched(
+                    action = AssistantAction.OpenNamedApp(appCandidate),
+                    summaryForUser = "Opening $prettyName."
+                )
+            }
+        }
+
+        // 3. Phrased app requests: "open whatsapp", "can you launch youtube please", "open the camera"
         val openAppMatch = Regex(
-            """^(?:please |can you |could you |kindly |help me )?(?:open|launch|start|show|go to)(?: the| my)? ([a-zA-Z0-9\s]{2,30}?)(?: for me| please)?$"""
+            """^(?:please |can you |could you |kindly |help me )?(?:open|launch|start|show|go to)(?: the| my)? ([a-zA-Z0-9\u0900-\u097F\s]{2,30}?)(?: for me| please)?$"""
         ).find(normalized)
         if (openAppMatch != null) {
             val appCandidate = openAppMatch.groupValues[1].trim()
@@ -506,7 +668,7 @@ class CommandParser {
                 appCandidate != "recents" &&
                 appCandidate != "back"
             ) {
-                if (appCandidate == "contacts" || appCandidate == "phonebook") {
+                if (appCandidate == "contacts" || appCandidate == "phonebook" || appCandidate == "संपर्क") {
                     return ParseOutcome.Matched(
                         action = AssistantAction.OpenApp(SupportedApp.CONTACTS),
                         summaryForUser = "Opening Contacts."

@@ -55,7 +55,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.elderassist.app.core.localization.AppLanguage
+import com.elderassist.app.core.localization.AppStrings
 import com.elderassist.app.core.model.AssistantAction
 import com.elderassist.app.core.model.ClarificationOption
 import com.elderassist.app.core.model.ContactCandidate
@@ -81,6 +85,8 @@ fun HomeScreen(
     onOpenPermissions: () -> Unit
 ) {
     var showCreateContactDialog by remember { mutableStateOf(false) }
+    val currentLanguage = state.preferences.appLanguage
+    val isDevanagari = currentLanguage != AppLanguage.ENGLISH
 
     Column(
         modifier = Modifier
@@ -107,7 +113,7 @@ fun HomeScreen(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = if (state.isListening) "Listening now" else "Ready to help",
+                        text = if (state.isListening) AppStrings.listeningNow(currentLanguage) else AppStrings.readyToHelp(currentLanguage),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
@@ -115,14 +121,14 @@ fun HomeScreen(
             }
 
             Text(
-                text = "Hello! How can I help you today?",
-                style = MaterialTheme.typography.headlineLarge,
+                text = AppStrings.greeting(currentLanguage),
+                style = if (isDevanagari) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() }
             )
 
             Text(
-                text = "Tap a helpful shortcut below, or press the microphone to ask me anything.",
+                text = AppStrings.greetingSubtitle(currentLanguage),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -137,20 +143,22 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 QuickShortcutTile(
-                    title = "Turn on Hotspot",
+                    title = AppStrings.hotspot(currentLanguage),
                     icon = Icons.Default.WifiTethering,
                     badgeBg = MaterialTheme.colorScheme.primaryContainer,
                     badgeTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    isDevanagari = isDevanagari,
                     onClick = { onQuickSetting(SettingDestination.HOTSPOT) },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                 )
                 QuickShortcutTile(
-                    title = "Bluetooth Settings",
+                    title = AppStrings.bluetooth(currentLanguage),
                     icon = Icons.Default.Bluetooth,
                     badgeBg = MaterialTheme.colorScheme.primaryContainer,
                     badgeTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    isDevanagari = isDevanagari,
                     onClick = { onQuickSetting(SettingDestination.BLUETOOTH) },
                     modifier = Modifier
                         .weight(1f)
@@ -165,20 +173,22 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 QuickShortcutTile(
-                    title = "Take me Home",
+                    title = AppStrings.home(currentLanguage),
                     icon = Icons.Default.Home,
                     badgeBg = MaterialTheme.colorScheme.secondaryContainer,
                     badgeTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    isDevanagari = isDevanagari,
                     onClick = onGoHome,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                 )
                 QuickShortcutTile(
-                    title = "Add a Contact",
+                    title = AppStrings.addContact(currentLanguage),
                     icon = Icons.Default.PersonAdd,
                     badgeBg = MaterialTheme.colorScheme.tertiaryContainer,
                     badgeTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                    isDevanagari = isDevanagari,
                     onClick = { showCreateContactDialog = true },
                     modifier = Modifier
                         .weight(1f)
@@ -201,7 +211,7 @@ fun HomeScreen(
             ) {
                 Icon(imageVector = Icons.Default.Stop, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Stop / Cancel", style = MaterialTheme.typography.labelLarge)
+                Text(text = AppStrings.stopCancel(currentLanguage), style = MaterialTheme.typography.labelLarge)
             }
         }
 
@@ -285,6 +295,7 @@ private fun QuickShortcutTile(
     icon: ImageVector,
     badgeBg: Color,
     badgeTint: Color,
+    isDevanagari: Boolean = false,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -300,7 +311,7 @@ private fun QuickShortcutTile(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(18.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.Start
         ) {
@@ -319,12 +330,18 @@ private fun QuickShortcutTile(
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                style = if (isDevanagari) {
+                    MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp, lineHeight = 18.sp)
+                } else {
+                    MaterialTheme.typography.labelLarge
+                },
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
