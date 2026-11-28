@@ -355,7 +355,8 @@ fun AssistantBar(
                     manualInput = manualInput,
                     onManualInputChange = onManualInputChange,
                     onSwitchToVoice = { onToggleText(false) },
-                    onSubmit = onSubmitManual
+                    onSubmit = onSubmitManual,
+                    currentLanguage = currentLanguage
                 )
             }
 
@@ -635,7 +636,8 @@ fun VoiceCommandSheet(
     manualInput: String,
     onManualInputChange: (String) -> Unit,
     onSwitchToVoice: () -> Unit,
-    onSubmit: () -> Unit
+    onSubmit: () -> Unit,
+    currentLanguage: AppLanguage = AppLanguage.ENGLISH
 ) {
     Surface(
         shape = RoundedCornerShape(28.dp),

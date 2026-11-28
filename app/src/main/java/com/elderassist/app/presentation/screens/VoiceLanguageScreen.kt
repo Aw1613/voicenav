@@ -366,19 +366,19 @@ fun VoiceLanguageScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         ChoicePillButton(
-                            label = AppStrings.feedbackLevelLabel(FeedbackLevel.VERBOSE, currentLang),
-                            selected = state.preferences.feedbackLevel == FeedbackLevel.VERBOSE,
+                            label = AppStrings.feedbackLevelLabel(FeedbackLevel.EVERY_ACTION, currentLang),
+                            selected = state.preferences.feedbackLevel == FeedbackLevel.EVERY_ACTION,
                             selectedBg = MaterialTheme.colorScheme.primary,
                             selectedFg = MaterialTheme.colorScheme.onPrimary,
-                            onClick = { onSelectFeedbackLevel(FeedbackLevel.VERBOSE) },
+                            onClick = { onSelectFeedbackLevel(FeedbackLevel.EVERY_ACTION) },
                             modifier = Modifier.weight(1f)
                         )
                         ChoicePillButton(
-                            label = AppStrings.feedbackLevelLabel(FeedbackLevel.CONCISE, currentLang),
-                            selected = state.preferences.feedbackLevel == FeedbackLevel.CONCISE,
+                            label = AppStrings.feedbackLevelLabel(FeedbackLevel.IMPORTANT_ONLY, currentLang),
+                            selected = state.preferences.feedbackLevel == FeedbackLevel.IMPORTANT_ONLY,
                             selectedBg = MaterialTheme.colorScheme.primary,
                             selectedFg = MaterialTheme.colorScheme.onPrimary,
-                            onClick = { onSelectFeedbackLevel(FeedbackLevel.CONCISE) },
+                            onClick = { onSelectFeedbackLevel(FeedbackLevel.IMPORTANT_ONLY) },
                             modifier = Modifier.weight(1f)
                         )
                     }

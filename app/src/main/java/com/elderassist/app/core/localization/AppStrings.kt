@@ -338,8 +338,8 @@ object AppStrings {
     }
 
     fun textScaleLabel(scale: AppTextScale, lang: AppLanguage): String = when (scale) {
-        AppTextScale.NORMAL -> when (lang) {
-            AppLanguage.ENGLISH -> "Standard"
+        AppTextScale.DEFAULT -> when (lang) {
+            AppLanguage.ENGLISH -> "Default"
             AppLanguage.HINDI -> "सामान्य"
             AppLanguage.MARATHI -> "प्रमाणित"
         }
@@ -496,11 +496,6 @@ object AppStrings {
             AppLanguage.HINDI -> "सामान्य"
             AppLanguage.MARATHI -> "सामान्य"
         }
-        SpeechSpeed.FAST -> when (lang) {
-            AppLanguage.ENGLISH -> "Fast"
-            AppLanguage.HINDI -> "तेज़"
-            AppLanguage.MARATHI -> "जलद"
-        }
     }
 
     fun feedbackLevelTitle(lang: AppLanguage): String = when (lang) {
@@ -510,20 +505,15 @@ object AppStrings {
     }
 
     fun feedbackLevelLabel(level: FeedbackLevel, lang: AppLanguage): String = when (level) {
-        FeedbackLevel.VERBOSE -> when (lang) {
-            AppLanguage.ENGLISH -> "Detailed"
-            AppLanguage.HINDI -> "विस्तृत"
-            AppLanguage.MARATHI -> "सविस्तर"
+        FeedbackLevel.EVERY_ACTION -> when (lang) {
+            AppLanguage.ENGLISH -> "Every action"
+            AppLanguage.HINDI -> "प्रत्येक क्रिया"
+            AppLanguage.MARATHI -> "प्रत्येक कृती"
         }
-        FeedbackLevel.CONCISE -> when (lang) {
-            AppLanguage.ENGLISH -> "Concise"
-            AppLanguage.HINDI -> "संक्षिप्त"
-            AppLanguage.MARATHI -> "थोडक्यात"
-        }
-        FeedbackLevel.SILENT -> when (lang) {
-            AppLanguage.ENGLISH -> "Silent"
-            AppLanguage.HINDI -> "मौन"
-            AppLanguage.MARATHI -> "शांत"
+        FeedbackLevel.IMPORTANT_ONLY -> when (lang) {
+            AppLanguage.ENGLISH -> "Important only"
+            AppLanguage.HINDI -> "केवल ज़रूरी"
+            AppLanguage.MARATHI -> "फक्त महत्त्वाचे"
         }
     }
 

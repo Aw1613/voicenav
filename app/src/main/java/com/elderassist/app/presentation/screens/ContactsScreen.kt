@@ -1,5 +1,6 @@
 package com.elderassist.app.presentation.screens
 
+import com.elderassist.app.core.localization.AppStrings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
