@@ -15,14 +15,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -346,7 +354,7 @@ fun AssistantBar(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
+                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -639,6 +647,11 @@ fun VoiceCommandSheet(
     onSubmit: () -> Unit,
     currentLanguage: AppLanguage = AppLanguage.ENGLISH
 ) {
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
     Surface(
         shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -676,14 +689,18 @@ fun VoiceCommandSheet(
                 placeholder = {
                     Text(
                         text = AppStrings.typePlaceholder(currentLanguage),
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyMedium,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { onSubmit() }),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focusRequester)
             )
 
             IconButton(
@@ -729,17 +746,24 @@ fun ContactWriteConfirmationDialog(
                  pending.action is com.elderassist.app.core.model.AssistantAction.PlaceWhatsAppCall
     val accentColor = if (isCall) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
 
-    Dialog(onDismissRequest = onCancel) {
+    Dialog(
+        onDismissRequest = onCancel,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
             border = BorderStroke(2.dp, accentColor),
-            modifier = Modifier.testTag(StitchIds.CMP_06)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .widthIn(max = 420.dp)
+                .testTag(StitchIds.CMP_06)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(24.dp),
+                    .padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Row(
@@ -773,37 +797,53 @@ fun ContactWriteConfirmationDialog(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     OutlinedButton(
                         onClick = onCancel,
                         shape = CircleShape,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         modifier = Modifier
                             .weight(1f)
-                            .height(56.dp),
+                            .height(54.dp),
                         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline)
                     ) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = null)
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = AppStrings.cancel(currentLanguage),
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
                     Button(
                         onClick = onConfirm,
                         shape = CircleShape,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = accentColor),
                         modifier = Modifier
                             .weight(1f)
-                            .height(56.dp)
+                            .height(54.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null)
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = AppStrings.confirm(currentLanguage),
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -823,8 +863,9 @@ fun PermissionStatusCard(
     iconTint: Color,
     title: String,
     isReady: Boolean,
-    statusReadyText: String = "Ready",
-    statusMissingText: String = "Needs setup",
+    currentLanguage: AppLanguage = AppLanguage.ENGLISH,
+    statusReadyText: String = AppStrings.permissionGrantedBadge(currentLanguage),
+    statusMissingText: String = AppStrings.permissionNeededBadge(currentLanguage),
     whyWeAsk: String,
     goodToKnow: String? = null,
     learnMoreText: String,
@@ -925,7 +966,7 @@ fun PermissionStatusCard(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "Why we ask",
+                        text = AppStrings.whyWeAskLabel(currentLanguage),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -966,25 +1007,36 @@ fun PermissionStatusCard(
                 Button(
                     onClick = onSetupClick,
                     shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(54.dp)
                 ) {
-                    Icon(imageVector = Icons.Default.Tune, contentDescription = null)
+                    Icon(imageVector = Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = setupButtonLabel, style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        text = setupButtonLabel,
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             } else {
                 OutlinedButton(
                     onClick = { showLearnMore = !showLearnMore },
                     shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                     modifier = Modifier.height(48.dp)
                 ) {
-                    Icon(imageVector = Icons.Default.Info, contentDescription = null)
+                    Icon(imageVector = Icons.Default.Info, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = if (showLearnMore) "Hide details" else "Learn more",
-                        style = MaterialTheme.typography.labelMedium
+                        text = if (showLearnMore) AppStrings.hideDetailsLabel(currentLanguage) else AppStrings.learnMoreLabel(currentLanguage),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -1008,7 +1060,7 @@ fun PermissionStatusCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "How to turn it off",
+                    text = AppStrings.howToTurnOffLabel(currentLanguage),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -1027,6 +1079,225 @@ fun PermissionStatusCard(
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
+        }
+    }
+}
+
+/**
+ * First-launch one-time permissions setup dialog:
+ * triggers a single native Android batch request for Microphone + Contacts + Phone Calling,
+ * plus 1-tap shortcuts to Android Accessibility / App Info settings if needed.
+ */
+@Composable
+fun PermissionsOnboardingDialog(
+    capabilities: com.elderassist.app.permissions.CapabilitySnapshot,
+    currentLanguage: AppLanguage,
+    onRequestAllRuntime: () -> Unit,
+    onOpenAccessibilitySettings: () -> Unit,
+    onOpenAppSettings: () -> Unit,
+    onContinue: () -> Unit
+) {
+    Dialog(
+        onDismissRequest = onContinue,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .widthIn(max = 440.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Security,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                    Text(
+                        text = AppStrings.onboardingTitle(currentLanguage),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                }
+
+                Text(
+                    text = AppStrings.onboardingSubtitle(currentLanguage),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                OnboardingPermissionRow(
+                    label = AppStrings.permissionMicTitle(currentLanguage),
+                    isReady = capabilities.microphoneGranted,
+                    readyText = AppStrings.permissionGrantedBadge(currentLanguage),
+                    neededText = AppStrings.permissionNeededBadge(currentLanguage)
+                )
+                OnboardingPermissionRow(
+                    label = AppStrings.permissionContactsTitle(currentLanguage),
+                    isReady = capabilities.contactsReadGranted && capabilities.phoneCallGranted,
+                    readyText = AppStrings.permissionGrantedBadge(currentLanguage),
+                    neededText = AppStrings.permissionNeededBadge(currentLanguage)
+                )
+                OnboardingPermissionRow(
+                    label = AppStrings.permissionAccessibilityTitle(currentLanguage),
+                    isReady = capabilities.accessibilityEnabled,
+                    readyText = AppStrings.permissionGrantedBadge(currentLanguage),
+                    neededText = AppStrings.permissionNeededBadge(currentLanguage)
+                )
+
+                if (!capabilities.allRuntimePermissionsGranted) {
+                    Button(
+                        onClick = onRequestAllRuntime,
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = AppStrings.allowAllPermissionsButton(currentLanguage),
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                if (!capabilities.accessibilityEnabled) {
+                    if (android.os.Build.VERSION.SDK_INT >= 33) {
+                        Text(
+                            text = AppStrings.permissionAccessibilityGoodToKnow(true, currentLanguage),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedButton(
+                            onClick = onOpenAppSettings,
+                            shape = CircleShape,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                        ) {
+                            Text(
+                                text = AppStrings.openAppInfoStep1(currentLanguage),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = onOpenAccessibilitySettings,
+                        shape = CircleShape,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                    ) {
+                        Text(
+                            text = AppStrings.setUpAccessibilityButton(currentLanguage),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                OutlinedButton(
+                    onClick = onContinue,
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                ) {
+                    Text(
+                        text = AppStrings.continueToAppButton(currentLanguage),
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingPermissionRow(
+    label: String,
+    isReady: Boolean,
+    readyText: String,
+    neededText: String
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Surface(
+            shape = CircleShape,
+            color = if (isReady) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.tertiaryContainer
+            }
+        ) {
+            Text(
+                text = if (isReady) readyText else neededText,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isReady) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onTertiaryContainer
+                },
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            )
         }
     }
 }

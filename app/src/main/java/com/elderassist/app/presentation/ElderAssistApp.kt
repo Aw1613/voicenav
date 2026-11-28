@@ -1,6 +1,7 @@
 package com.elderassist.app.presentation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
@@ -21,7 +22,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.elderassist.app.core.localization.AppLanguage
 import com.elderassist.app.core.localization.AppStrings
 import com.elderassist.app.core.model.AssistantAction
 import com.elderassist.app.core.model.ElderAssistRoute
@@ -32,6 +32,7 @@ import com.elderassist.app.presentation.components.ContactWriteConfirmationDialo
 import com.elderassist.app.presentation.components.ElderAssistDrawer
 import com.elderassist.app.presentation.components.ElderAssistTopBar
 import com.elderassist.app.presentation.components.LanguageSelectionPopup
+import com.elderassist.app.presentation.components.PermissionsOnboardingDialog
 import com.elderassist.app.presentation.screens.ActivityHistoryScreen
 import com.elderassist.app.presentation.screens.AppSettingsScreen
 import com.elderassist.app.presentation.screens.ContactsScreen
@@ -62,6 +63,15 @@ fun ElderAssistApp(
 
     fun navigateTo(route: ElderAssistRoute) {
         scope.launch { drawerState.close() }
+        if (route == ElderAssistRoute.HOME) {
+            val popped = navController.popBackStack(ElderAssistRoute.HOME.route, inclusive = false)
+            if (!popped) {
+                navController.navigate(ElderAssistRoute.HOME.route) {
+                    launchSingleTop = true
+                }
+            }
+            return
+        }
         if (currentRoute != route) {
             navController.navigate(route.route) {
                 popUpTo(ElderAssistRoute.HOME.route) { saveState = true }
@@ -87,6 +97,7 @@ fun ElderAssistApp(
         ) {
             Scaffold(
                 modifier = Modifier.blur(if (showLanguageDialog) 12.dp else 0.dp),
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 topBar = {
                     ElderAssistTopBar(
                         title = AppStrings.routeTitle(currentRoute, currentLanguage),
@@ -209,7 +220,7 @@ fun ElderAssistApp(
                         }
                     }
 
-                    // Persistent CMP-01 AssistantBar across all screens
+                    // Persistent CMP-01 AssistantBar across all screens (lifts smoothly above IME keyboard)
                     AssistantBar(
                         isListening = state.isListening,
                         isTextOpen = state.isTextSheetOpen,
@@ -230,7 +241,19 @@ fun ElderAssistApp(
                 }
             }
 
-            // CMP-06 Contact write confirmation dialog
+            // First-launch all-in-one permissions setup dialog
+            if (state.showPermissionsOnboarding) {
+                PermissionsOnboardingDialog(
+                    capabilities = state.capabilities,
+                    currentLanguage = currentLanguage,
+                    onRequestAllRuntime = viewModel::requestAllRuntimePermissions,
+                    onOpenAccessibilitySettings = viewModel::openAccessibilitySettings,
+                    onOpenAppSettings = viewModel::openAppDetailsSettings,
+                    onContinue = viewModel::dismissPermissionsOnboarding
+                )
+            }
+
+            // CMP-06 Contact / call confirmation dialog
             state.pendingConfirmation?.let { pending ->
                 ContactWriteConfirmationDialog(
                     pending = pending,

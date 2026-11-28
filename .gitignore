@@ -37,3 +37,4 @@ captures/
 .navigation/
 *.jks
 *.keystore
+keystore/

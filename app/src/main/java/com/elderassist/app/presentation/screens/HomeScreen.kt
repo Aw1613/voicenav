@@ -237,7 +237,7 @@ fun HomeScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "You asked:",
+                            text = AppStrings.youAskedLabel(currentLanguage),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -250,11 +250,17 @@ fun HomeScreen(
                     OutlinedButton(
                         onClick = onRetryTranscript,
                         shape = CircleShape,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         modifier = Modifier.height(48.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
+                        Icon(imageVector = Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Retry", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            text = AppStrings.retryLabel(currentLanguage),
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp),
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                 }
             }
@@ -271,7 +277,8 @@ fun HomeScreen(
             HomeContactChoiceCard(
                 choice = choice,
                 onSelect = onSelectContact,
-                onDismiss = onDismissContactChoice
+                onDismiss = onDismissContactChoice,
+                currentLanguage = currentLanguage
             )
         }
 
@@ -280,6 +287,7 @@ fun HomeScreen(
 
     if (showCreateContactDialog) {
         AddContactDialog(
+            currentLanguage = currentLanguage,
             onDismiss = { showCreateContactDialog = false },
             onSubmit = { name, phone ->
                 showCreateContactDialog = false
@@ -415,9 +423,16 @@ private fun StatusCard(
                 OutlinedButton(
                     onClick = onOpenPermissions,
                     shape = CircleShape,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                     modifier = Modifier.height(48.dp)
                 ) {
-                    Text(text = "Check Permissions & Setup", style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        text = AppStrings.checkPermissionsButton(state.preferences.appLanguage),
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
@@ -463,7 +478,8 @@ private fun HomeClarificationCard(
 fun HomeContactChoiceCard(
     choice: PendingContactChoice,
     onSelect: (ContactCandidate) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    currentLanguage: AppLanguage = AppLanguage.ENGLISH
 ) {
     Card(
         shape = RoundedCornerShape(20.dp),
@@ -476,7 +492,7 @@ fun HomeContactChoiceCard(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "We found ${choice.candidates.size} people matching \"${choice.query}\". Which one?",
+                text = AppStrings.multipleContactsFound(choice.candidates.size, choice.query, currentLanguage),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -522,7 +538,7 @@ fun HomeContactChoiceCard(
                             )
                             candidate.phoneHint?.let { hint ->
                                 Text(
-                                    text = "Phone $hint",
+                                    text = AppStrings.phoneHintLabel(hint, currentLanguage),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -534,11 +550,17 @@ fun HomeContactChoiceCard(
             OutlinedButton(
                 onClick = onDismiss,
                 shape = CircleShape,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
             ) {
-                Text("Cancel", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    text = AppStrings.cancel(currentLanguage),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
         }
     }

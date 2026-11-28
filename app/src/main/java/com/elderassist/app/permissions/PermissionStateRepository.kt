@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 data class CapabilitySnapshot(
     val microphoneGranted: Boolean = false,
     val contactsReadGranted: Boolean = false,
+    val phoneCallGranted: Boolean = false,
     val accessibilityEnabled: Boolean = false,
     val networkAvailable: Boolean = false,
     val geminiKeyConfigured: Boolean = false
@@ -22,10 +23,13 @@ data class CapabilitySnapshot(
     val readyCount: Int
         get() = listOf(
             microphoneGranted,
-            contactsReadGranted,
+            contactsReadGranted && phoneCallGranted,
             accessibilityEnabled,
             networkAvailable && geminiKeyConfigured
         ).count { it }
+
+    val allRuntimePermissionsGranted: Boolean
+        get() = microphoneGranted && contactsReadGranted && phoneCallGranted
 
     fun missingCapabilities(): Set<Capability> = buildSet {
         if (!microphoneGranted) add(Capability.MICROPHONE)
@@ -53,11 +57,17 @@ class PermissionStateRepository(
             Manifest.permission.READ_CONTACTS
         ) == PackageManager.PERMISSION_GRANTED
 
+        val phoneCall = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.CALL_PHONE
+        ) == PackageManager.PERMISSION_GRANTED
+
         val accessibility = AccessibilityServiceState.isAvailable(context)
         val network = checkNetworkAvailable()
         val snapshot = CapabilitySnapshot(
             microphoneGranted = mic,
             contactsReadGranted = contacts,
+            phoneCallGranted = phoneCall,
             accessibilityEnabled = accessibility,
             networkAvailable = network,
             geminiKeyConfigured = isGeminiConfigured()

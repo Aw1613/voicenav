@@ -49,9 +49,29 @@ android {
         buildConfigField("String", "GEMINI_MODEL", "\"$geminiModel\"")
     }
 
+    signingConfigs {
+        create("release") {
+            val storePath = readSecret("RELEASE_STORE_FILE")
+            if (storePath.isNotEmpty()) {
+                val store = rootProject.file(storePath)
+                if (store.exists()) {
+                    storeFile = store
+                    storePassword = readSecret("RELEASE_STORE_PASSWORD")
+                    keyAlias = readSecret("RELEASE_KEY_ALIAS")
+                    keyPassword = readSecret("RELEASE_KEY_PASSWORD")
+                }
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            val releaseSigning = signingConfigs.findByName("release")
+            if (releaseSigning?.storeFile != null) {
+                signingConfig = releaseSigning
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

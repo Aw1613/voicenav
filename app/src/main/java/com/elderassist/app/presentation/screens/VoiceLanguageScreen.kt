@@ -249,7 +249,7 @@ fun VoiceLanguageScreen(
                     AppLanguage.entries.forEach { lang ->
                         val isSelected = currentLang == lang
                         ChoicePillButton(
-                            label = "${lang.nativeName} (${lang.displayTag})",
+                            label = lang.nativeName,
                             selected = isSelected,
                             selectedBg = MaterialTheme.colorScheme.secondary,
                             selectedFg = MaterialTheme.colorScheme.onSecondary,
@@ -403,6 +403,7 @@ private fun ChoicePillButton(
     Button(
         onClick = onClick,
         shape = CircleShape,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 6.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = if (selected) selectedBg else MaterialTheme.colorScheme.surfaceContainerLow,
             contentColor = if (selected) selectedFg else MaterialTheme.colorScheme.onSurface
@@ -413,21 +414,23 @@ private fun ChoicePillButton(
             Icon(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(4.dp))
         } else if (leadingIcon != null) {
             Icon(
                 imageVector = leadingIcon,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(4.dp))
         }
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 1
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = androidx.compose.ui.unit.TextUnit(14f, androidx.compose.ui.unit.TextUnitType.Sp)),
+            maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
 }

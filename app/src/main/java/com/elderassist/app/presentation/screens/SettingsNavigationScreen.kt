@@ -240,40 +240,39 @@ fun SettingsNavigationScreen(
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedButton(
-                onClick = { onGlobalNav(AssistantAction.GoHome) },
-                shape = CircleShape,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(52.dp)
-                    .testTag(ActionId.GO_HOME.code)
-            ) {
-                Icon(imageVector = Icons.Default.Home, contentDescription = null)
-                Text(" ${AppStrings.goHome(currentLanguage)}", style = MaterialTheme.typography.labelMedium)
-            }
-            OutlinedButton(
-                onClick = { onGlobalNav(AssistantAction.GoBack) },
-                shape = CircleShape,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(52.dp)
-                    .testTag(ActionId.GO_BACK.code)
-            ) {
-                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                Text(" ${AppStrings.goBack(currentLanguage)}", style = MaterialTheme.typography.labelMedium)
-            }
-            OutlinedButton(
-                onClick = { onGlobalNav(AssistantAction.OpenRecents) },
-                shape = CircleShape,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(52.dp)
-                    .testTag(ActionId.OPEN_RECENTS.code)
-            ) {
-                Icon(imageVector = Icons.Default.ViewCarousel, contentDescription = null)
-                Text(" ${AppStrings.recentApps(currentLanguage)}", style = MaterialTheme.typography.labelMedium)
+            val navButtons = listOf(
+                Triple(AssistantAction.GoHome, Icons.Default.Home, AppStrings.goHome(currentLanguage)) to ActionId.GO_HOME.code,
+                Triple(AssistantAction.GoBack, Icons.AutoMirrored.Filled.ArrowBack, AppStrings.goBack(currentLanguage)) to ActionId.GO_BACK.code,
+                Triple(AssistantAction.OpenRecents, Icons.Default.ViewCarousel, AppStrings.recentApps(currentLanguage)) to ActionId.OPEN_RECENTS.code
+            )
+            navButtons.forEach { (item, tag) ->
+                val (action, icon, label) = item
+                OutlinedButton(
+                    onClick = { onGlobalNav(action) },
+                    shape = RoundedCornerShape(18.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(70.dp)
+                        .testTag(tag)
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp)),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
         }
 

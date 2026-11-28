@@ -73,6 +73,7 @@ data class HomeUiState(
     val capabilities: CapabilitySnapshot = CapabilitySnapshot(),
     val hasMicPermission: Boolean = false,
     val hasContactsPermission: Boolean = false,
+    val hasPhoneCallPermission: Boolean = false,
     val isAccessibilityEnabled: Boolean = false,
     val isSpeechRecognitionAvailable: Boolean = true,
     val isGeminiConfigured: Boolean = false,
@@ -85,6 +86,8 @@ data class HomeUiState(
     val pendingConfirmation: PendingConfirmation? = null,
     val pendingContactChoice: PendingContactChoice? = null,
     val pendingClarification: PendingClarification? = null,
+    val showPermissionsOnboarding: Boolean = false,
+    val requestAllPermissionsPrompt: Boolean = false,
     val requestMicPermissionPrompt: Boolean = false,
     val requestContactsPermissionPrompt: Boolean = false
 )
@@ -107,7 +110,21 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             container.appSettings.preferences.collect { prefs ->
-                _uiState.update { it.copy(preferences = prefs) }
+                _uiState.update { state ->
+                    val missingAny = !state.capabilities.allRuntimePermissionsGranted ||
+                        !state.capabilities.accessibilityEnabled
+                    val shouldShowOnboarding = !prefs.setupChecklistDismissed && missingAny
+                    val updatedHeadline = if (state.status == TaskStatus.IDLE) {
+                        com.elderassist.app.core.localization.AppStrings.homeReadyPrompt(prefs.appLanguage)
+                    } else {
+                        state.statusHeadline
+                    }
+                    state.copy(
+                        preferences = prefs,
+                        statusHeadline = updatedHeadline,
+                        showPermissionsOnboarding = shouldShowOnboarding
+                    )
+                }
             }
         }
 
@@ -148,15 +165,46 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun refreshEnvironmentState() {
         val caps = container.permissionRepository.refresh()
         _uiState.update {
+            val allReady = caps.allRuntimePermissionsGranted && caps.accessibilityEnabled
             it.copy(
                 capabilities = caps,
                 hasMicPermission = caps.microphoneGranted,
                 hasContactsPermission = caps.contactsReadGranted,
+                hasPhoneCallPermission = caps.phoneCallGranted,
                 isAccessibilityEnabled = caps.accessibilityEnabled,
                 isSpeechRecognitionAvailable = container.voiceSessionManager.isSpeechAvailable(),
                 isGeminiConfigured = caps.geminiKeyConfigured,
-                speechProviderName = container.voiceSessionManager.providerName
+                speechProviderName = container.voiceSessionManager.providerName,
+                showPermissionsOnboarding = if (allReady) false else it.showPermissionsOnboarding
             )
+        }
+    }
+
+    fun requestAllRuntimePermissions() {
+        _uiState.update { it.copy(requestAllPermissionsPrompt = true) }
+    }
+
+    fun onAllRuntimePermissionsResult(results: Map<String, Boolean>) {
+        _uiState.update { it.copy(requestAllPermissionsPrompt = false) }
+        val caps = container.permissionRepository.refresh()
+        refreshEnvironmentState()
+        if (caps.allRuntimePermissionsGranted && caps.accessibilityEnabled) {
+            dismissPermissionsOnboarding()
+        } else if (results.isNotEmpty()) {
+            val lang = _uiState.value.preferences.appLanguage
+            setFeedback(
+                status = TaskStatus.IDLE,
+                assistantState = AssistantUiState.Idle,
+                headline = com.elderassist.app.core.localization.AppStrings.homeReadyPrompt(lang),
+                important = false
+            )
+        }
+    }
+
+    fun dismissPermissionsOnboarding() {
+        _uiState.update { it.copy(showPermissionsOnboarding = false) }
+        viewModelScope.launch {
+            container.appSettings.setSetupChecklistDismissed(true)
         }
     }
 

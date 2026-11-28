@@ -99,36 +99,98 @@ fun HelpTutorialsScreen(
         )
     }
 
-    val guides = listOf(
-        GuideItem(
-            icon = Icons.Default.RecordVoiceOver,
-            badgeBg = MaterialTheme.colorScheme.tertiaryContainer,
-            badgeTint = MaterialTheme.colorScheme.onTertiaryContainer,
-            title = "How to talk to ElderAssist",
-            body = "1. Tap Ask ElderAssist at the bottom of any screen.\n2. Speak clearly at your normal pace.\n3. You can also tap the keyboard button next to Ask ElderAssist to type a command anytime."
-        ),
-        GuideItem(
-            icon = Icons.Default.SmartToy,
-            badgeBg = MaterialTheme.colorScheme.primaryContainer,
-            badgeTint = MaterialTheme.colorScheme.onPrimaryContainer,
-            title = "Set up Master AI",
-            body = "Open the left menu and choose Master AI.\n• Standard commands like Wi-Fi, Bluetooth, and Home work locally without internet.\n• Master AI helps interpret unfamiliar phrases when online.\n• Experimental navigation stays Off unless you explicitly turn it on."
-        ),
-        GuideItem(
-            icon = Icons.Default.AccessibilityNew,
-            badgeBg = MaterialTheme.colorScheme.secondaryContainer,
-            badgeTint = MaterialTheme.colorScheme.onSecondaryContainer,
-            title = "Allow accessibility",
-            body = "1. Open Permissions & Privacy from the menu.\n2. Tap Set up Accessibility.\n3. Find 'ElderAssist Navigation Helper' and switch it On.\n4. Note: If you installed ElderAssist directly from an APK file on Android 13+, first open Phone Settings -> Apps -> ElderAssist -> ⋮ -> Allow restricted settings."
-        ),
-        GuideItem(
-            icon = Icons.Default.Build,
-            badgeBg = MaterialTheme.colorScheme.surfaceContainerHigh,
-            badgeTint = MaterialTheme.colorScheme.onSurfaceVariant,
-            title = "Troubleshooting",
-            body = "• Voice not heard? Check Microphone permission in Permissions & Privacy or use the keyboard input.\n• Hotspot page looks different? Some phone makers place Hotspot inside Wireless or Network settings.\n• Want to stop? Tap the red Stop button anytime."
+    val guides = when (currentLanguage) {
+        AppLanguage.ENGLISH -> listOf(
+            GuideItem(
+                icon = Icons.Default.RecordVoiceOver,
+                badgeBg = MaterialTheme.colorScheme.tertiaryContainer,
+                badgeTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                title = "How to talk to ElderAssist",
+                body = "1. Tap Ask ElderAssist at the bottom of any screen.\n2. Speak clearly at your normal pace.\n3. You can also tap the keyboard button next to Ask ElderAssist to type a command anytime."
+            ),
+            GuideItem(
+                icon = Icons.Default.SmartToy,
+                badgeBg = MaterialTheme.colorScheme.primaryContainer,
+                badgeTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                title = "Set up Master AI",
+                body = "Open the left menu and choose Master AI.\n• Standard commands like Wi-Fi, Bluetooth, and Home work locally without internet.\n• Master AI helps interpret unfamiliar phrases when online.\n• Experimental navigation stays Off unless you explicitly turn it on."
+            ),
+            GuideItem(
+                icon = Icons.Default.AccessibilityNew,
+                badgeBg = MaterialTheme.colorScheme.secondaryContainer,
+                badgeTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                title = "Allow accessibility",
+                body = "1. Open Permissions & Privacy from the menu.\n2. Tap Set up Accessibility.\n3. Find 'ElderAssist Navigation Helper' and switch it On.\n4. Note: If you installed ElderAssist directly from an APK file on Android 13+, first open Phone Settings -> Apps -> ElderAssist -> ⋮ -> Allow restricted settings."
+            ),
+            GuideItem(
+                icon = Icons.Default.Build,
+                badgeBg = MaterialTheme.colorScheme.surfaceContainerHigh,
+                badgeTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                title = "Troubleshooting",
+                body = "• Voice not heard? Check Microphone permission in Permissions & Privacy or use the keyboard input.\n• Hotspot page looks different? Some phone makers place Hotspot inside Wireless or Network settings.\n• Want to stop? Tap the red Stop button anytime."
+            )
         )
-    )
+        AppLanguage.HINDI -> listOf(
+            GuideItem(
+                icon = Icons.Default.RecordVoiceOver,
+                badgeBg = MaterialTheme.colorScheme.tertiaryContainer,
+                badgeTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                title = "ElderAssist से कैसे बात करें",
+                body = "1. किसी भी स्क्रीन के नीचे 'ElderAssist से पूछें' दबाएँ।\n2. सामान्य गति से स्पष्ट बोलें।\n3. कभी भी टाइप करने के लिए कीबोर्ड बटन दबा सकते हैं।"
+            ),
+            GuideItem(
+                icon = Icons.Default.SmartToy,
+                badgeBg = MaterialTheme.colorScheme.primaryContainer,
+                badgeTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                title = "Master AI सेटअप",
+                body = "बाएँ मेनू से Master AI चुनें।\n• Wi-Fi, Bluetooth और होम जैसे सामान्य निर्देश बिना इंटरनेट के चलते हैं।\n• ऑनलाइन होने पर Master AI अनजान वाक्यों को समझने में मदद करता है।\n• प्रायोगिक नेविगेशन तब तक बंद रहता है जब तक आप इसे चालू न करें।"
+            ),
+            GuideItem(
+                icon = Icons.Default.AccessibilityNew,
+                badgeBg = MaterialTheme.colorScheme.secondaryContainer,
+                badgeTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                title = "एक्सेसिबिलिटी की अनुमति दें",
+                body = "1. मेनू से अनुमतियाँ और गोपनीयता खोलें।\n2. एक्सेसिबिलिटी सेटअप पर टैप करें।\n3. 'ElderAssist Navigation Helper' खोजें और चालू करें।\n4. Android 13+ पर APK से इंस्टॉल करने पर पहले फ़ोन सेटिंग्स -> ऐप्स -> ElderAssist -> ⋮ -> Allow restricted settings चालू करें।"
+            ),
+            GuideItem(
+                icon = Icons.Default.Build,
+                badgeBg = MaterialTheme.colorScheme.surfaceContainerHigh,
+                badgeTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                title = "समस्या निवारण",
+                body = "• आवाज़ नहीं सुनाई दे रही? अनुमतियाँ और गोपनीयता में माइक्रोफ़ोन अनुमति जांचें या कीबोर्ड से लिखें।\n• हॉटस्पॉट पेज अलग दिखता है? कुछ फ़ोनों में यह वायरलेस या नेटवर्क सेटिंग्स में होता है।\n• रोकना चाहते हैं? कभी भी लाल रोकें बटन दबाएँ।"
+            )
+        )
+        AppLanguage.MARATHI -> listOf(
+            GuideItem(
+                icon = Icons.Default.RecordVoiceOver,
+                badgeBg = MaterialTheme.colorScheme.tertiaryContainer,
+                badgeTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                title = "ElderAssist शी कसे बोलावे",
+                body = "1. कोणत्याही स्क्रीनच्या तळाशी 'ElderAssist ला विचारा' दाबा.\n2. तुमच्या नेहमीच्या वेगाने स्पष्ट बोला.\n3. तुम्ही कधीही कीबोर्ड बटणावर टॅप करून टाइप करू शकता."
+            ),
+            GuideItem(
+                icon = Icons.Default.SmartToy,
+                badgeBg = MaterialTheme.colorScheme.primaryContainer,
+                badgeTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                title = "Master AI सेटअप",
+                body = "डाव्या मेनूमधून Master AI निवडा.\n• Wi-Fi, Bluetooth आणि होम सारखे नेहमीचे आदेश इंटरनेटशिवाय चालतात.\n• ऑनलाइन असताना Master AI अनोळखी वाक्ये समजण्यास मदत करतो.\n• तुम्ही चालू करेपर्यंत प्रायोगिक नेव्हिगेशन बंद राहते."
+            ),
+            GuideItem(
+                icon = Icons.Default.AccessibilityNew,
+                badgeBg = MaterialTheme.colorScheme.secondaryContainer,
+                badgeTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                title = "ॲक्सेसिबिलिटी परवानगी द्या",
+                body = "1. मेनूमधून परवानग्या आणि गोपनीयता उघडा.\n2. ॲक्सेसिबिलिटी सेटअपवर टॅप करा.\n3. 'ElderAssist Navigation Helper' शोधा आणि चालू करा.\n4. Android 13+ वर APK मधून इंस्टॉल केले असल्यास, प्रथम फोन सेटिंग्ज -> ॲप्स -> ElderAssist -> ⋮ -> Allow restricted settings सुरू करा."
+            ),
+            GuideItem(
+                icon = Icons.Default.Build,
+                badgeBg = MaterialTheme.colorScheme.surfaceContainerHigh,
+                badgeTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                title = "समस्या निवारण",
+                body = "• आवाज ऐकू येत नाही? परवानग्या आणि गोपनीयता मध्ये मायक्रोफोन परवानगी तपासा किंवा कीबोर्ड वापरा.\n• हॉटस्पॉट पेज वेगळे दिसते का? काही फोनमध्ये ते वायरलेस किंवा नेटवर्क सेटिंग्जमध्ये असते.\n• थांबवायचे आहे का? कधीही लाल थांबवा बटण दाबा."
+            )
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -183,18 +245,20 @@ fun HelpTutorialsScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Try saying...",
+                text = AppStrings.trySayingTitle(currentLanguage),
                 style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer
             ) {
                 Text(
-                    text = "Voice Examples",
+                    text = AppStrings.voiceExamplesBadge(currentLanguage),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                 )
             }
@@ -241,6 +305,7 @@ fun HelpTutorialsScreen(
                     Button(
                         onClick = { onListenExample(ex.phrase) },
                         shape = CircleShape,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.secondary,
                             contentColor = MaterialTheme.colorScheme.onSecondary
@@ -252,15 +317,20 @@ fun HelpTutorialsScreen(
                             contentDescription = null,
                             modifier = Modifier.size(18.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Listen", style = MaterialTheme.typography.labelMedium)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = AppStrings.listenButton(currentLanguage),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                 }
             }
         }
 
         Text(
-            text = "Guides",
+            text = AppStrings.guidesTitle(currentLanguage),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -322,7 +392,7 @@ fun HelpTutorialsScreen(
             text = { Text(guide.body, style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 Button(onClick = { activeGuide = null }) {
-                    Text("Got it")
+                    Text(AppStrings.gotItButton(currentLanguage), maxLines = 1, softWrap = false)
                 }
             }
         )

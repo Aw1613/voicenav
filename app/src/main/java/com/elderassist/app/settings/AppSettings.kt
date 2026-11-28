@@ -120,6 +120,10 @@ class AppSettings(private val context: Context) {
         context.elderAssistDataStore.edit { it[Keys.NOTIFICATIONS_ENABLED] = enabled }
     }
 
+    suspend fun setSetupChecklistDismissed(dismissed: Boolean) {
+        context.elderAssistDataStore.edit { it[Keys.SETUP_DISMISSED] = dismissed }
+    }
+
     suspend fun resetToDefaults() {
         context.elderAssistDataStore.edit { it.clear() }
     }

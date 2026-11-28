@@ -61,9 +61,9 @@ fun ActivityHistoryScreen(
     var selectedEvent by remember { mutableStateOf<ActivityEvent?>(null) }
     var showClearConfirm by remember { mutableStateOf(false) }
 
+    val lang = state.preferences.appLanguage
     val todayEvents = state.activityHistory.filter { DateUtils.isToday(it.occurredAtEpochMs) }
     val earlierEvents = state.activityHistory.filterNot { DateUtils.isToday(it.occurredAtEpochMs) }
-    val lang = state.preferences.appLanguage
 
     Column(
         modifier = Modifier
@@ -137,23 +137,23 @@ fun ActivityHistoryScreen(
         } else {
             if (todayEvents.isNotEmpty()) {
                 Text(
-                    text = "Today",
+                    text = AppStrings.todayLabel(lang),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 todayEvents.forEach { event ->
-                    ActivityHistoryRow(event = event, onClick = { selectedEvent = event })
+                    ActivityHistoryRow(event = event, lang = lang, onClick = { selectedEvent = event })
                 }
             }
 
             if (earlierEvents.isNotEmpty()) {
                 Text(
-                    text = "Earlier",
+                    text = AppStrings.earlierLabel(lang),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 earlierEvents.forEach { event ->
-                    ActivityHistoryRow(event = event, onClick = { selectedEvent = event })
+                    ActivityHistoryRow(event = event, lang = lang, onClick = { selectedEvent = event })
                 }
             }
         }
@@ -174,15 +174,15 @@ fun ActivityHistoryScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Action ID: ${event.actionCode}",
+                        text = "${AppStrings.detailsLabel(lang)}: ${event.actionCode}",
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        text = "Outcome: ${event.outcome.name}",
+                        text = event.outcome.name,
                         style = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        text = "When: $timeText",
+                        text = timeText,
                         style = MaterialTheme.typography.bodySmall
                     )
                     event.detail?.let { detail ->
@@ -196,7 +196,7 @@ fun ActivityHistoryScreen(
             },
             confirmButton = {
                 Button(onClick = { selectedEvent = null }) {
-                    Text("Close")
+                    Text(AppStrings.closeLabel(lang), maxLines = 1, softWrap = false)
                 }
             }
         )
@@ -205,16 +205,16 @@ fun ActivityHistoryScreen(
     if (showClearConfirm) {
         AlertDialog(
             onDismissRequest = { showClearConfirm = false },
-            title = { Text("Clear activity history?", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(AppStrings.clearHistoryConfirmTitle(lang), style = MaterialTheme.typography.headlineSmall) },
             text = {
                 Text(
-                    text = "This removes only ElderAssist's local activity list. It does not change your contacts, phone settings, or permissions.",
+                    text = AppStrings.clearHistoryConfirmBody(lang),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
             dismissButton = {
                 OutlinedButton(onClick = { showClearConfirm = false }) {
-                    Text("Cancel")
+                    Text(AppStrings.cancel(lang), maxLines = 1, softWrap = false)
                 }
             },
             confirmButton = {
@@ -225,7 +225,7 @@ fun ActivityHistoryScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("Clear history")
+                    Text(AppStrings.clearHistoryButton(lang), maxLines = 1, softWrap = false)
                 }
             }
         )
@@ -235,6 +235,7 @@ fun ActivityHistoryScreen(
 @Composable
 private fun ActivityHistoryRow(
     event: ActivityEvent,
+    lang: com.elderassist.app.core.localization.AppLanguage,
     onClick: () -> Unit
 ) {
     val isSuccess = event.outcome == ActivityOutcome.SUCCESS
@@ -300,9 +301,11 @@ private fun ActivityHistoryRow(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Details",
+                    text = AppStrings.detailsLabel(lang),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Icon(
                     imageVector = Icons.Default.ChevronRight,
