@@ -11,8 +11,8 @@ import com.elderassist.app.intelligence.HeuristicMatcher
 
 data class IntentLaunchOutcome(
     val launched: Boolean,
-    val usedFallback: Boolean,
-    val resolvedPackage: String?,
+    val usedFallback: Boolean = false,
+    val resolvedPackage: String? = null,
     val errorMessage: String? = null
 )
 

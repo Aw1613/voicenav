@@ -248,7 +248,6 @@ class ContactsActionHandler(
 
         return ActionExecutionResult.Failed("Could not find \"$cleanQuery\" in your contacts.")
     }
-    }
 
     fun searchContact(query: String): ActionExecutionResult {
         if (!contactsRepository.hasReadPermission()) {
