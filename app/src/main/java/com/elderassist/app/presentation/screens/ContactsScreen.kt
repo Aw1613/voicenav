@@ -230,16 +230,18 @@ fun ContactsScreen(
                                 )
                                 contact.phoneHint?.let {
                                     Text(
-                                        text = "Phone $it",
+                                        text = AppStrings.phoneHintLabel(it, lang),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
                             Text(
-                                text = "Rename",
+                                text = AppStrings.renameLabel(lang),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -266,12 +268,13 @@ fun ContactsScreen(
             HomeContactChoiceCard(
                 choice = choice,
                 onSelect = onSelectContactChoice,
-                onDismiss = onDismissContactChoice
+                onDismiss = onDismissContactChoice,
+                currentLanguage = lang
             )
         }
 
         Text(
-            text = "Quick Actions",
+            text = AppStrings.quickActionsTitle(lang),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -281,8 +284,8 @@ fun ContactsScreen(
             icon = Icons.Default.PersonSearch,
             badgeBg = MaterialTheme.colorScheme.tertiaryContainer,
             badgeTint = MaterialTheme.colorScheme.onTertiaryContainer,
-            title = "Find a contact",
-            description = "Say or type someone's name to check their details",
+            title = AppStrings.findContactTitle(lang),
+            description = AppStrings.findContactDesc(lang),
             onClick = { onSearchQueryChange(state.contactSearchQuery.ifBlank { "a" }) },
             testTag = ActionId.SEARCH_CONTACT.code
         )
@@ -291,8 +294,8 @@ fun ContactsScreen(
             icon = Icons.Default.PersonAdd,
             badgeBg = MaterialTheme.colorScheme.secondaryContainer,
             badgeTint = MaterialTheme.colorScheme.onSecondaryContainer,
-            title = "Add a contact",
-            description = "Save a new family member or helper with confirmation",
+            title = AppStrings.addContact(lang),
+            description = AppStrings.addContactDesc(lang),
             onClick = { showCreateDialog = true },
             testTag = ActionId.CREATE_CONTACT.code
         )
@@ -301,8 +304,8 @@ fun ContactsScreen(
             icon = Icons.Default.Edit,
             badgeBg = MaterialTheme.colorScheme.primaryContainer,
             badgeTint = MaterialTheme.colorScheme.onPrimaryContainer,
-            title = "Rename a contact",
-            description = "Update a saved contact name after reviewing the preview",
+            title = AppStrings.renameContactTitle(lang),
+            description = AppStrings.renameContactDesc(lang),
             onClick = {
                 renameInitialOldName = ""
                 showRenameDialog = true
@@ -330,13 +333,13 @@ fun ContactsScreen(
                         tint = MaterialTheme.colorScheme.tertiary
                     )
                     Text(
-                        text = "Voice Assistant Tip",
+                        text = AppStrings.voiceTipTitle(lang),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.tertiary
                     )
                 }
                 Text(
-                    text = "If multiple people share a name like \"Rahul\", ElderAssist always asks you to choose before making any change.",
+                    text = AppStrings.voiceTipBody(lang),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -348,6 +351,7 @@ fun ContactsScreen(
 
     if (showCreateDialog) {
         AddContactDialog(
+            currentLanguage = lang,
             onDismiss = { showCreateDialog = false },
             onSubmit = { name, phone ->
                 showCreateDialog = false
@@ -359,6 +363,7 @@ fun ContactsScreen(
     if (showRenameDialog) {
         RenameContactDialog(
             initialOldName = renameInitialOldName,
+            currentLanguage = lang,
             onDismiss = { showRenameDialog = false },
             onSubmit = { oldName, newName ->
                 showRenameDialog = false
@@ -432,16 +437,23 @@ private fun ContactQuickActionCard(
 
 @Composable
 fun AddContactDialog(
+    currentLanguage: com.elderassist.app.core.localization.AppLanguage = com.elderassist.app.core.localization.AppLanguage.ENGLISH,
     onDismiss: () -> Unit,
     onSubmit: (String, String) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         Card(
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -450,21 +462,21 @@ fun AddContactDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = "Add a Contact",
+                    text = AppStrings.addContact(currentLanguage),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") },
+                    label = { Text(AppStrings.nameFieldLabel(currentLanguage)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = phone,
                     onValueChange = { phone = it },
-                    label = { Text("Phone number") },
+                    label = { Text(AppStrings.phoneFieldLabel(currentLanguage)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth()
@@ -476,21 +488,33 @@ fun AddContactDialog(
                     OutlinedButton(
                         onClick = onDismiss,
                         shape = CircleShape,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         modifier = Modifier
                             .weight(1f)
                             .height(52.dp)
                     ) {
-                        Text("Cancel")
+                        Text(
+                            text = AppStrings.cancel(currentLanguage),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
                     }
                     Button(
                         onClick = { onSubmit(name, phone) },
                         enabled = name.isNotBlank() && phone.filter { it.isDigit() }.length >= 3,
                         shape = CircleShape,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         modifier = Modifier
                             .weight(1f)
                             .height(52.dp)
                     ) {
-                        Text("Review")
+                        Text(
+                            text = AppStrings.reviewLabel(currentLanguage),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
                     }
                 }
             }
@@ -501,16 +525,23 @@ fun AddContactDialog(
 @Composable
 fun RenameContactDialog(
     initialOldName: String,
+    currentLanguage: com.elderassist.app.core.localization.AppLanguage = com.elderassist.app.core.localization.AppLanguage.ENGLISH,
     onDismiss: () -> Unit,
     onSubmit: (String, String) -> Unit
 ) {
     var oldName by remember { mutableStateOf(initialOldName) }
     var newName by remember { mutableStateOf("") }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         Card(
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -519,21 +550,21 @@ fun RenameContactDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = "Rename a Contact",
+                    text = AppStrings.renameContactTitle(currentLanguage),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 OutlinedTextField(
                     value = oldName,
                     onValueChange = { oldName = it },
-                    label = { Text("Current contact name") },
+                    label = { Text(AppStrings.currentNameFieldLabel(currentLanguage)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = newName,
                     onValueChange = { newName = it },
-                    label = { Text("New name") },
+                    label = { Text(AppStrings.newNameFieldLabel(currentLanguage)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -544,21 +575,33 @@ fun RenameContactDialog(
                     OutlinedButton(
                         onClick = onDismiss,
                         shape = CircleShape,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         modifier = Modifier
                             .weight(1f)
                             .height(52.dp)
                     ) {
-                        Text("Cancel")
+                        Text(
+                            text = AppStrings.cancel(currentLanguage),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
                     }
                     Button(
                         onClick = { onSubmit(oldName, newName) },
                         enabled = oldName.isNotBlank() && newName.isNotBlank(),
                         shape = CircleShape,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         modifier = Modifier
                             .weight(1f)
                             .height(52.dp)
                     ) {
-                        Text("Review")
+                        Text(
+                            text = AppStrings.reviewLabel(currentLanguage),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
                     }
                 }
             }

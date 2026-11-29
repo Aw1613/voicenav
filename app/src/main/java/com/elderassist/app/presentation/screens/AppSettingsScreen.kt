@@ -199,13 +199,15 @@ fun AppSettingsScreen(
                                     }
                                     Text(
                                         text = AppStrings.themeLabel(mode, lang),
-                                        style = MaterialTheme.typography.labelMedium,
+                                        style = MaterialTheme.typography.labelMedium.copy(fontSize = androidx.compose.ui.unit.TextUnit(13f, androidx.compose.ui.unit.TextUnitType.Sp)),
                                         color = if (selected) {
                                             MaterialTheme.colorScheme.onSecondaryContainer
                                         } else {
                                             MaterialTheme.colorScheme.onSurface
                                         },
-                                        maxLines = 1
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -275,11 +277,13 @@ fun AppSettingsScreen(
                             ) {
                                 Text(
                                     text = AppStrings.textScaleLabel(scale, lang),
-                                    style = MaterialTheme.typography.labelMedium,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontSize = androidx.compose.ui.unit.TextUnit(13f, androidx.compose.ui.unit.TextUnitType.Sp)),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
-                                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp)
+                                    softWrap = false,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp)
                                 )
                             }
                         }
@@ -405,7 +409,7 @@ fun AppSettingsScreen(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = "About ElderAssist",
+                        text = AppStrings.aboutElderAssistLabel(lang),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
@@ -463,8 +467,11 @@ fun AppSettingsScreen(
                 )
             },
             dismissButton = {
-                OutlinedButton(onClick = { showResetConfirm = false }) {
-                    Text(AppStrings.cancel(lang))
+                OutlinedButton(
+                    onClick = { showResetConfirm = false },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Text(AppStrings.cancel(lang), maxLines = 1, softWrap = false)
                 }
             },
             confirmButton = {
@@ -472,9 +479,10 @@ fun AppSettingsScreen(
                     onClick = {
                         showResetConfirm = false
                         onResetPreferences()
-                    }
+                    },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                 ) {
-                    Text(AppStrings.confirm(lang))
+                    Text(AppStrings.confirm(lang), maxLines = 1, softWrap = false)
                 }
             }
         )

@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElderAssist — Voice Navigator</title>
+  <style>
+    :root {
+      --bg: #fdfaf5;
+      --surface: #ffffff;
+      --surface-soft: #f4eee4;
+      --primary: #175c4c;
+      --primary-soft: #d5efe7;
+      --secondary: #9c4a1a;
+      --secondary-soft: #fce8da;
+      --text: #1c1b18;
+      --muted: #5d584f;
+      --border: #e4dccf;
+      --ok-bg: #dff4e8;
+      --ok-text: #125634;
+      --warn-bg: #fff1db;
+      --warn-text: #7a4700;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: linear-gradient(160deg, #fdfaf5 0%, #f1ece1 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .layout {
+      width: 100%;
+      max-width: 1020px;
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .info-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(28, 27, 24, 0.05);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    h1 {
+      margin: 14px 0 8px;
+      font-size: 32px;
+      line-height: 1.2;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+      margin: 0 0 20px;
+    }
+    .apk-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .apk-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 14px 20px;
+      border-radius: 999px;
+      font-size: 16px;
+      transition: opacity .15s;
+    }
+    .apk-btn.disabled {
+      opacity: .55;
+      pointer-events: none;
+    }
+    .status-pill {
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .status-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .status-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .feature-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* Interactive Phone Simulator */
+    .phone {
+      background: var(--bg);
+      border: 8px solid #242320;
+      border-radius: 38px;
+      overflow: hidden;
+      box-shadow: 0 22px 46px rgba(28, 27, 24, 0.16);
+      display: flex;
+      flex-direction: column;
+      height: 760px;
+    }
+    .topbar {
+      background: var(--surface);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-title {
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .lang-group {
+      display: flex;
+      gap: 6px;
+    }
+    .lang-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .phone-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .greeting h2 { margin: 6px 0 4px; font-size: 22px; }
+    .greeting p { margin: 0; color: var(--muted); font-size: 14px; }
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tile:hover { border-color: var(--primary); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .result-card {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .confirm-box {
+      background: var(--secondary-soft);
+      border: 1.5px solid var(--secondary);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-row button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-cancel { background: #fff; color: var(--text); border: 1px solid var(--border) !important; }
+    .btn-confirm { background: var(--primary); color: #fff; }
+    .bottom-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .bottom-bar input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+    .send-btn, .mic-btn {
+      border: none;
+      border-radius: 999px;
+      height: 42px;
+      padding: 0 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mic-btn { background: var(--primary-soft); color: var(--primary); }
+    .send-btn { background: var(--primary); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <section class="info-panel">
+      <span class="badge">ElderAssist • Android Voice Navigator</span>
+      <h1>ElderAssist App &amp; Live Interactive Portal</h1>
+      <p class="subtitle">
+        Designed for older adults to navigate smartphone settings, apps, contacts, and calls
+        with large touch targets and calm English, Hindi, and Marathi guidance.
+      </p>
+
+      <div id="geminiStatus" class="status-pill status-warn">Checking environment status...</div>
+
+      <div class="apk-box">
+        <strong>Install on Android Phone</strong>
+        <span style="color: var(--muted); font-size: 14px;">
+          Built directly from this GitHub repository inside Docker with zero hardcoded keys.
+        </span>
+        <a id="apkBtn" class="apk-btn" href="/download/elderassist.apk">
+          Download ElderAssist APK
+        </a>
+      </div>
+
+      <h3 style="margin: 0 0 8px;">What works out of the box</h3>
+      <ul class="feature-list">
+        <li>Multilingual UI &amp; voice commands in <strong>English</strong>, <strong>हिन्दी</strong>, and <strong>मराठी</strong></li>
+        <li>Offline deterministic routing for Wi-Fi, Bluetooth, Hotspot, Contacts, Home &amp; Calling</li>
+        <li>Mandatory large single-line confirmation dialogs before placing calls or editing contacts</li>
+        <li>First-launch batch runtime permissions setup (Microphone, Contacts, Calling)</li>
+        <li>Graceful offline fallback + clear <em>"Gemini API key is not set"</em> notice when no key is configured</li>
+      </ul>
+    </section>
+
+    <aside class="phone" aria-label="ElderAssist Interactive Preview">
+      <div class="topbar">
+        <span class="topbar-title" id="topTitle">Voice Guide</span>
+        <div class="lang-group">
+          <button class="lang-chip active" data-lang="ENGLISH">EN</button>
+          <button class="lang-chip" data-lang="HINDI">हिन्दी</button>
+          <button class="lang-chip" data-lang="MARATHI">मराठी</button>
+        </div>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="home" id="tabHome">Home</button>
+        <button class="tab-btn" data-tab="contacts" id="tabContacts">Contacts</button>
+        <button class="tab-btn" data-tab="history" id="tabHistory">History</button>
+        <button class="tab-btn" data-tab="ai" id="tabAi">Master AI</button>
+      </div>
+
+      <div class="phone-body" id="phoneBody"></div>
+
+      <form class="bottom-bar" id="cmdForm">
+        <button type="button" class="mic-btn" id="micBtn" title="Speak command">Mic</button>
+        <input id="cmdInput" type="text" placeholder="Type e.g. Wi-Fi or Call Rahul..." autocomplete="off" />
+        <button type="submit" class="send-btn" id="sendBtn">Go</button>
+      </form>
+    </aside>
+  </div>
+
+  <script>
+    const copy = {
+      ENGLISH: {
+        topTitle: 'Voice Guide',
+        greeting: 'Hello, how can I help?',
+        subtitle: 'Tap a quick option below or type/speak any command.',
+        hotspot: 'Hotspot',
+        bluetooth: 'Bluetooth',
+        home: 'Home',
+        addContact: 'Add Contact',
+        placeholder: 'Try: Wi-Fi, Bluetooth, Call Mom...',
+        tabs: { home: 'Home', contacts: 'Contacts', history: 'History', ai: 'Master AI' },
+        confirmCall: 'Confirm Action',
+        cancel: 'Cancel',
+        confirm: 'Confirm'
+      },
+      HINDI: {
+        topTitle: 'आवाज़ मार्गदर्शक',
+        greeting: 'नमस्ते, मैं आपकी क्या मदद करूँ?',
+        subtitle: 'नीचे दिए विकल्प चुनें या कोई निर्देश लिखें/बोलें।',
+        hotspot: 'हॉटस्पॉट',
+        bluetooth: 'ब्लूटूथ',
+        home: 'होम',
+        addContact: 'नया संपर्क',
+        placeholder: 'उदा: वाई-फ़ाई, ब्लूटूथ, माँ को कॉल करो...',
+        tabs: { home: 'होम', contacts: 'संपर्क', history: 'इतिहास', ai: 'मास्टर एआई' },
+        confirmCall: 'कार्रवाई की पुष्टि करें',
+        cancel: 'रद्द करें',
+        confirm: 'पुष्टि करें'
+      },
+      MARATHI: {
+        topTitle: 'आवाज मार्गदर्शक',
+        greeting: 'नमस्कार, मी तुम्हाला काय मदत करू?',
+        subtitle: 'खालील पर्याय निवडा किंवा तुमचा आदेश टाइप/बोला.',
+        hotspot: 'हॉटस्पॉट',
+        bluetooth: 'ब्लूटूथ',
+        home: 'होम',
+        addContact: 'संपर्क जोडा',
+        placeholder: 'उदा: वाय-फाय, ब्लूटूथ, आईला कॉल करा...',
+        tabs: { home: 'होम', contacts: 'संपर्क', history: 'इतिहास', ai: 'मास्टर एआय' },
+        confirmCall: 'कृतीची पुष्टी करा',
+        cancel: 'रद्द करा',
+        confirm: 'पुष्टी करा'
+      }
+    };
+
+    const state = {
+      lang: 'ENGLISH',
+      tab: 'home',
+      geminiConfigured: false,
+      resultText: 'Ready. Tap a button or enter a command below.',
+      pendingConfirm: null,
+      history: ['Opened ElderAssist Web Preview'],
+      contacts: [
+        { name: 'Rahul Sharma', phone: '•••• 3210' },
+        { name: 'Dr. Mehta', phone: '•••• 4491' },
+        { name: 'Mom', phone: '•••• 8802' }
+      ]
+    };
+
+    async function refreshHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        state.geminiConfigured = Boolean(data.geminiConfigured);
+        const pill = document.getElementById('geminiStatus');
+        if (state.geminiConfigured) {
+          pill.className = 'status-pill status-ok';
+          pill.textContent = 'Gemini API Key: Configured — both offline commands and AI fallback are active.';
+        } else {
+          pill.className = 'status-pill status-warn';
+          pill.textContent = 'Gemini API key is not set (started cleanly without .env). Local voice/settings commands work offline; unfamiliar AI queries will display a key-not-set notice.';
+        }
+        const apkBtn = document.getElementById('apkBtn');
+        if (!data.apkAvailable) {
+          apkBtn.href = 'https://github.com/Aw1613/voicenav';
+          apkBtn.target = '_blank';
+          apkBtn.rel = 'noopener noreferrer';
+          apkBtn.textContent = 'Build Android APK via GitHub / Gradle';
+        }
+      } catch {
+        // Ignore
+      }
+      render();
+    }
+
+    async function runCommand(cmd) {
+      if (!cmd.trim()) return;
+      state.pendingConfirm = null;
+      state.history.unshift(`You: "${cmd}"`);
+      try {
+        const res = await fetch('/api/interpret', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: cmd, language: state.lang })
+        });
+        const data = await res.json();
+        state.resultText = data.summary || data.error || 'Done.';
+        if (data.requiresConfirmation) {
+          state.pendingConfirm = data.summary;
+        }
+        state.history.unshift(`${data.source}: ${state.resultText}`);
+      } catch {
+        state.resultText = 'Could not reach local ElderAssist server.';
+      }
+      state.tab = 'home';
+      render();
+    }
+
+    function render() {
+      const t = copy[state.lang];
+      document.getElementById('topTitle').textContent = t.topTitle;
+      document.getElementById('tabHome').textContent = t.tabs.home;
+      document.getElementById('tabContacts').textContent = t.tabs.contacts;
+      document.getElementById('tabHistory').textContent = t.tabs.history;
+      document.getElementById('tabAi').textContent = t.tabs.ai;
+      document.getElementById('cmdInput').placeholder = t.placeholder;
+
+      document.querySelectorAll('.lang-chip').forEach((el) => {
+        el.classList.toggle('active', el.dataset.lang === state.lang);
+      });
+      document.querySelectorAll('.tab-btn').forEach((el) => {
+        el.classList.toggle('active', el.dataset.tab === state.tab);
+      });
+
+      const body = document.getElementById('phoneBody');
+      if (state.tab === 'home') {
+        body.innerHTML = `
+          <div class="greeting">
+            <span class="badge">${state.geminiConfigured ? 'AI + Offline Ready' : 'Offline Mode Ready'}</span>
+            <h2>${t.greeting}</h2>
+            <p>${t.subtitle}</p>
+          </div>
+          <div class="grid-2x2">
+            <button class="tile" onclick="runCommand('Open Hotspot')">${t.hotspot}</button>
+            <button class="tile" onclick="runCommand('Open Bluetooth')">${t.bluetooth}</button>
+            <button class="tile" onclick="runCommand('Go Home')">${t.home}</button>
+            <button class="tile" onclick="state.tab='contacts';render()">${t.addContact}</button>
+          </div>
+          <div class="result-card">${state.resultText}</div>
+          ${state.pendingConfirm ? `
+            <div class="confirm-box">
+              <strong>${t.confirmCall}</strong>
+              <span style="font-size:14px">${state.pendingConfirm}</span>
+              <div class="btn-row">
+                <button class="btn-cancel" onclick="state.pendingConfirm=null;state.resultText='Cancelled.';render()">${t.cancel}</button>
+                <button class="btn-confirm" onclick="state.pendingConfirm=null;state.resultText='Confirmed cleanly on a single line!';render()">${t.confirm}</button>
+              </div>
+            </div>
+          ` : ''}
+        `;
+      } else if (state.tab === 'contacts') {
+        body.innerHTML = state.contacts.map((c) => `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong>${c.name}</strong><br/>
+              <small style="color:var(--muted)">Phone ${c.phone}</small>
+            </div>
+            <button class="send-btn" onclick="runCommand('Call ${c.name}')">Call</button>
+          </div>
+        `).join('');
+      } else if (state.tab === 'history') {
+        body.innerHTML = state.history.slice(0, 10).map((item) => `
+          <div class="card" style="font-size:14px">${item}</div>
+        `).join('');
+      } else {
+        body.innerHTML = `
+          <div class="card">
+            <strong>Master AI Status</strong>
+            <p style="font-size:14px;color:var(--muted);margin:8px 0 0">
+              ${state.geminiConfigured
+                ? 'Gemini API key is active. Unfamiliar commands will be interpreted cleanly.'
+                : 'Gemini API key is not set. Standard local commands keep working safely without keys.'}
+            </p>
+          </div>
+          <div class="card">
+            <strong>Safety Guarantees</strong>
+            <p style="font-size:14px;color:var(--muted);margin:8px 0 0">
+              Calls and contact writes always ask for explicit confirmation first. Play-Protect-safe release packaging removes unnecessary high-risk manifest flags.
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    document.querySelectorAll('.lang-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.lang = btn.dataset.lang;
+        render();
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.tab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById('cmdForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('cmdInput');
+      const val = input.value;
+      input.value = '';
+      runCommand(val);
+    });
+
+    document.getElementById('micBtn').addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        state.resultText = 'Browser speech API unavailable here — type any command in the box below.';
+        render();
+        return;
+      }
+      const rec = new SR();
+      rec.lang = state.lang === 'HINDI' ? 'hi-IN' : state.lang === 'MARATHI' ? 'mr-IN' : 'en-IN';
+      rec.onresult = (ev) => {
+        const text = ev.results?.[0]?.[0]?.transcript || '';
+        runCommand(text);
+      };
+      rec.onerror = () => {
+        state.resultText = 'Could not hear microphone in browser — try typing instead.';
+        render();
+      };
+      rec.start();
+    });
+
+    refreshHealth();
+  </script>
+</body>
+</html>

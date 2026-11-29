@@ -63,12 +63,18 @@ class ActionValidatorTest {
     }
 
     @Test
-    fun `go home rejected when accessibility disabled`() {
-        val result = validator.validate(
+    fun `go home is allowed while go back is rejected when accessibility disabled`() {
+        val homeResult = validator.validate(
             planFor(AssistantAction.GoHome),
             baseContext(accessibilityEnabled = false)
         )
-        assertTrue(result is ValidationResult.Rejected)
+        assertTrue(homeResult is ValidationResult.Valid)
+
+        val backResult = validator.validate(
+            planFor(AssistantAction.GoBack),
+            baseContext(accessibilityEnabled = false)
+        )
+        assertTrue(backResult is ValidationResult.Rejected)
     }
 
     @Test

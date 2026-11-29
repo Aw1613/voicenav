@@ -23,8 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -143,7 +143,7 @@ fun MasterAiScreen(
                                         )
                                 )
                                 Text(
-                                    text = if (masterEnabled) "Ready" else "Paused",
+                                    text = if (masterEnabled) AppStrings.readyToHelp(lang) else AppStrings.paused(lang),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (masterEnabled) {
                                         MaterialTheme.colorScheme.primary
@@ -176,8 +176,11 @@ fun MasterAiScreen(
                     Icon(imageVector = Icons.Default.Mic, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (state.isListening) "Listening..." else "Start assistant",
-                        style = MaterialTheme.typography.labelLarge
+                        text = if (state.isListening) AppStrings.listeningNow(lang) else AppStrings.startAssistantLabel(lang),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                 }
             }
@@ -186,7 +189,7 @@ fun MasterAiScreen(
         // 2. What ElderAssist can help with (FIXED card row alignment & equal heights)
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "What ElderAssist can help with",
+                text = AppStrings.masterAiCapabilitiesTitle(lang),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -201,8 +204,8 @@ fun MasterAiScreen(
                     icon = Icons.Default.Mic,
                     iconBg = MaterialTheme.colorScheme.secondaryContainer,
                     iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    title = "Voice commands",
-                    badge = if (state.isSpeechRecognitionAvailable) "Available" else "Type mode",
+                    title = AppStrings.capVoiceCommands(lang),
+                    badge = if (state.isSpeechRecognitionAvailable) AppStrings.availableBadge(lang) else AppStrings.typeModeBadge(lang),
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
@@ -211,8 +214,8 @@ fun MasterAiScreen(
                     icon = Icons.Default.Tune,
                     iconBg = MaterialTheme.colorScheme.primaryContainer,
                     iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    title = "Phone settings",
-                    badge = "Available",
+                    title = AppStrings.capPhoneSettings(lang),
+                    badge = AppStrings.availableBadge(lang),
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
@@ -229,18 +232,18 @@ fun MasterAiScreen(
                     icon = Icons.Default.Contacts,
                     iconBg = MaterialTheme.colorScheme.tertiaryContainer,
                     iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                    title = "Contacts",
-                    badge = "Available",
+                    title = AppStrings.permissionContactsTitle(lang),
+                    badge = AppStrings.availableBadge(lang),
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                 )
                 CapabilityTile(
-                    icon = Icons.Default.TouchApp,
+                    icon = Icons.Default.Language,
                     iconBg = MaterialTheme.colorScheme.primaryContainer,
                     iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    title = "Screen guidance",
-                    badge = if (state.isAccessibilityEnabled) "Available" else "Setup needed",
+                    title = AppStrings.navVoiceLanguage(lang),
+                    badge = AppStrings.availableBadge(lang),
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
@@ -251,7 +254,7 @@ fun MasterAiScreen(
         // 3. How it behaves
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "How it behaves",
+                text = AppStrings.howItBehavesTitle(lang),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -264,12 +267,7 @@ fun MasterAiScreen(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    listOf(
-                        "Explains actions",
-                        "Asks before changing contacts",
-                        "Stops when uncertain",
-                        "Lets you stop anytime"
-                    ).forEach { rule ->
+                    AppStrings.howItBehavesRules(lang).forEach { rule ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -291,76 +289,10 @@ fun MasterAiScreen(
             }
         }
 
-        // 4. Experimental Navigation Card (default OFF)
-        Card(
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.tertiaryContainer
-                        ) {
-                            Text(
-                                text = "Experimental",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                            )
-                        }
-                        Text(
-                            text = "Experimental navigation",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    Switch(
-                        checked = state.preferences.experimentalAiNavigationEnabled,
-                        onCheckedChange = onToggleExperimentalNav
-                    )
-                }
-
-                Text(
-                    text = "Lets ElderAssist try tapping up to 5 safe buttons on your screen for unknown requests, though it may still stop if uncertain.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                if (state.preferences.experimentalAiNavigationEnabled && !state.isAccessibilityEnabled) {
-                    Button(
-                        onClick = onOpenAccessibilitySettings,
-                        shape = CircleShape,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp)
-                    ) {
-                        Text(
-                            text = "Enable Accessibility Helper",
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
-                }
-            }
-        }
-
-        // 5. Connection & language
+        // 4. Connection & language
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = "Connection & language",
+                text = AppStrings.connectionAndLanguageTitle(lang),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -379,7 +311,7 @@ fun MasterAiScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Gemini connection",
+                            text = AppStrings.geminiConnectionLabel(lang),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -395,12 +327,13 @@ fun MasterAiScreen(
                         ) {
                             Text(
                                 text = when {
-                                    !state.isGeminiConfigured -> "Key missing"
-                                    !state.capabilities.networkAvailable -> "Offline"
-                                    else -> "Ready"
+                                    !state.isGeminiConfigured -> AppStrings.keyMissingLabel(lang)
+                                    !state.capabilities.networkAvailable -> AppStrings.offlineLabel(lang)
+                                    else -> AppStrings.availableBadge(lang)
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                maxLines = 1,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                             )
                         }
@@ -412,16 +345,12 @@ fun MasterAiScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Response language",
+                            text = AppStrings.responseLanguageLabel(lang),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = if (state.preferences.speechLanguageTag.startsWith("hi")) {
-                                "Hindi"
-                            } else {
-                                "English"
-                            },
+                            text = lang.nativeName,
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

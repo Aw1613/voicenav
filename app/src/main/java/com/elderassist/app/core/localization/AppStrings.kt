@@ -767,4 +767,530 @@ object AppStrings {
         AppLanguage.HINDI -> "चरण-दर-चरण सुरक्षित रूप से मेनू और सेटिंग्स खोलने में मदद करता है"
         AppLanguage.MARATHI -> "टप्प्याटप्प्याने मेनू आणि सेटिंग्ज सुरक्षितपणे उघडण्यास मदत करतो"
     }
+
+    // Complete localization additions across all screens & dialogs
+    fun homeReadyPrompt(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Tap the microphone and tell me what you want to do."
+        AppLanguage.HINDI -> "माइक दबाएँ और बताएं कि आप क्या करना चाहते हैं।"
+        AppLanguage.MARATHI -> "माइक दाबा आणि तुम्हाला काय करायचे आहे ते सांगा."
+    }
+
+    fun youAskedLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "You asked:"
+        AppLanguage.HINDI -> "आपने कहा:"
+        AppLanguage.MARATHI -> "तुम्ही विचारले:"
+    }
+
+    fun retryLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Retry"
+        AppLanguage.HINDI -> "फिर प्रयास करें"
+        AppLanguage.MARATHI -> "पुन्हा प्रयत्न करा"
+    }
+
+    fun checkPermissionsButton(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Check Permissions & Setup"
+        AppLanguage.HINDI -> "अनुमतियाँ और सेटअप जाँचें"
+        AppLanguage.MARATHI -> "परवानग्या आणि सेटअप तपासा"
+    }
+
+    fun multipleContactsFound(count: Int, query: String, lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "We found $count people matching \"$query\". Which one?"
+        AppLanguage.HINDI -> "\"$query\" से मिलते $count संपर्क मिले। किसे चुनें?"
+        AppLanguage.MARATHI -> "\"$query\" नावाचे $count संपर्क सापडले. कोणता निवडावा?"
+    }
+
+    fun phoneHintLabel(hint: String, lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Phone $hint"
+        AppLanguage.HINDI -> "फ़ोन $hint"
+        AppLanguage.MARATHI -> "फोन $hint"
+    }
+
+    // Master AI additional labels
+    fun masterAiCapabilitiesTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "What ElderAssist can help with"
+        AppLanguage.HINDI -> "एल्डरअसिस्ट किसमें मदद कर सकता है"
+        AppLanguage.MARATHI -> "एल्डरअसिस्ट कशात मदत करू शकतो"
+    }
+
+    fun capVoiceCommands(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Voice commands"
+        AppLanguage.HINDI -> "आवाज़ आदेश"
+        AppLanguage.MARATHI -> "आवाजाचे आदेश"
+    }
+
+    fun capPhoneSettings(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Phone settings"
+        AppLanguage.HINDI -> "फ़ोन सेटिंग्स"
+        AppLanguage.MARATHI -> "फोन सेटिंग्ज"
+    }
+
+    fun capScreenGuidance(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Screen guidance"
+        AppLanguage.HINDI -> "स्क्रीन मार्गदर्शन"
+        AppLanguage.MARATHI -> "स्क्रीन मार्गदर्शन"
+    }
+
+    fun availableBadge(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Available"
+        AppLanguage.HINDI -> "उपलब्ध"
+        AppLanguage.MARATHI -> "उपलब्ध"
+    }
+
+    fun typeModeBadge(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Type mode"
+        AppLanguage.HINDI -> "टाइप मोड"
+        AppLanguage.MARATHI -> "टाइप मोड"
+    }
+
+    fun setupNeededBadge(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Needs setup"
+        AppLanguage.HINDI -> "सेटअप ज़रूरी"
+        AppLanguage.MARATHI -> "सेटअप आवश्यक"
+    }
+
+    fun startAssistantLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Start assistant"
+        AppLanguage.HINDI -> "सहायक शुरू करें"
+        AppLanguage.MARATHI -> "सहाय्यक सुरू करा"
+    }
+
+    fun howItBehavesTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "How it behaves"
+        AppLanguage.HINDI -> "यह कैसे काम करता है"
+        AppLanguage.MARATHI -> "हे कसे काम करते"
+    }
+
+    fun howItBehavesRules(lang: AppLanguage): List<String> = when (lang) {
+        AppLanguage.ENGLISH -> listOf(
+            "Explains actions",
+            "Asks before changing contacts or calling",
+            "Stops when uncertain",
+            "Lets you stop anytime"
+        )
+        AppLanguage.HINDI -> listOf(
+            "हर काम आसान भाषा में समझाता है",
+            "संपर्क बदलने या कॉल करने से पहले पूछता है",
+            "संदेह होने पर तुरंत रुक जाता है",
+            "आप कभी भी रोक सकते हैं"
+        )
+        AppLanguage.MARATHI -> listOf(
+            "प्रत्येक कृती सोप्या भाषेत समजावतो",
+            "संपर्क बदलण्यापूर्वी किंवा कॉल करण्यापूर्वी विचारतो",
+            "शंका आल्यास लगेच थांबतो",
+            "तुम्ही कधीही थांबवू शकता"
+        )
+    }
+
+    fun experimentalBadge(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Experimental"
+        AppLanguage.HINDI -> "प्रायोगिक"
+        AppLanguage.MARATHI -> "प्रायोगिक"
+    }
+
+    fun enableAccessibilityButton(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Enable Accessibility Helper"
+        AppLanguage.HINDI -> "सुलभता सहायक चालू करें"
+        AppLanguage.MARATHI -> "सुलभता मदतनीस सुरू करा"
+    }
+
+    fun connectionAndLanguageTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Connection & language"
+        AppLanguage.HINDI -> "कनेक्शन और भाषा"
+        AppLanguage.MARATHI -> "कनेक्शन आणि भाषा"
+    }
+
+    fun geminiConnectionLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Gemini connection"
+        AppLanguage.HINDI -> "जेमिनी कनेक्शन"
+        AppLanguage.MARATHI -> "जेमिनी कनेक्शन"
+    }
+
+    fun responseLanguageLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Response language"
+        AppLanguage.HINDI -> "उत्तर की भाषा"
+        AppLanguage.MARATHI -> "उत्तराची भाषा"
+    }
+
+    fun keyMissingLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Key missing"
+        AppLanguage.HINDI -> "कुंजी नहीं है"
+        AppLanguage.MARATHI -> "की नाही"
+    }
+
+    fun offlineLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Offline"
+        AppLanguage.HINDI -> "ऑफ़लाइन"
+        AppLanguage.MARATHI -> "ऑफलाइन"
+    }
+
+    // Contacts Screen additional strings
+    fun quickActionsTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Quick Actions"
+        AppLanguage.HINDI -> "त्वरित क्रियाएँ"
+        AppLanguage.MARATHI -> "जलद कृती"
+    }
+
+    fun renameLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Rename"
+        AppLanguage.HINDI -> "नाम बदलें"
+        AppLanguage.MARATHI -> "नाव बदला"
+    }
+
+    fun findContactTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Find a contact"
+        AppLanguage.HINDI -> "संपर्क खोजें"
+        AppLanguage.MARATHI -> "संपर्क शोधा"
+    }
+
+    fun findContactDesc(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Say or type someone's name to check their details"
+        AppLanguage.HINDI -> "विवरण देखने के लिए किसी का नाम बोलें या लिखें"
+        AppLanguage.MARATHI -> "माहिती पाहण्यासाठी कोणाचेही नाव बोला किंवा टाइप करा"
+    }
+
+    fun addContactDesc(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Save a new family member or helper with confirmation"
+        AppLanguage.HINDI -> "पुष्टि के साथ नया संपर्क सहेजें"
+        AppLanguage.MARATHI -> "पुष्टीकरणासह नवीन संपर्क जतन करा"
+    }
+
+    fun renameContactTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Rename a contact"
+        AppLanguage.HINDI -> "संपर्क का नाम बदलें"
+        AppLanguage.MARATHI -> "संपर्काचे नाव बदला"
+    }
+
+    fun renameContactDesc(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Update a saved contact name after reviewing the preview"
+        AppLanguage.HINDI -> "पूर्वावलोकन देखने के बाद नाम अपडेट करें"
+        AppLanguage.MARATHI -> "प्रिव्ह्यू पाहिल्यानंतर जतन केलेले नाव बदला"
+    }
+
+    fun voiceTipTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Voice Assistant Tip"
+        AppLanguage.HINDI -> "वॉइस सहायक सुझाव"
+        AppLanguage.MARATHI -> "व्हॉइस सहाय्यक टीप"
+    }
+
+    fun voiceTipBody(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "If multiple people share a name like \"Rahul\", ElderAssist always asks you to choose before making any change."
+        AppLanguage.HINDI -> "यदि एक ही नाम के कई संपर्क हों, तो एल्डरअसिस्ट बदलाव से पहले आपसे चुनने के लिए कहेगा।"
+        AppLanguage.MARATHI -> "एकाच नावाचे अनेक संपर्क असल्यास, एल्डरअसिस्ट कोणताही बदल करण्यापूर्वी तुम्हाला निवडण्यास सांगेल."
+    }
+
+    fun nameFieldLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Name"
+        AppLanguage.HINDI -> "नाम"
+        AppLanguage.MARATHI -> "नाव"
+    }
+
+    fun phoneFieldLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Phone number"
+        AppLanguage.HINDI -> "फ़ोन नंबर"
+        AppLanguage.MARATHI -> "फोन नंबर"
+    }
+
+    fun currentNameFieldLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Current contact name"
+        AppLanguage.HINDI -> "वर्तमान संपर्क नाम"
+        AppLanguage.MARATHI -> "सध्याचे संपर्क नाव"
+    }
+
+    fun newNameFieldLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "New name"
+        AppLanguage.HINDI -> "नया नाम"
+        AppLanguage.MARATHI -> "नवीन नाव"
+    }
+
+    fun reviewLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Review"
+        AppLanguage.HINDI -> "समीक्षा"
+        AppLanguage.MARATHI -> "तपासा"
+    }
+
+    // Permissions & Privacy full localization
+    fun appPermissionsHeader(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "App Permissions"
+        AppLanguage.HINDI -> "ऐप अनुमतियाँ"
+        AppLanguage.MARATHI -> "ॲप परवानग्या"
+    }
+
+    fun permissionsReadyCount(ready: Int, total: Int, lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "$ready of $total ready"
+        AppLanguage.HINDI -> "$total में से $ready तैयार"
+        AppLanguage.MARATHI -> "$total पैकी $ready तयार"
+    }
+
+    fun whyWeAskLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Why we ask"
+        AppLanguage.HINDI -> "हम क्यों पूछते हैं"
+        AppLanguage.MARATHI -> "आम्ही का विचारतो"
+    }
+
+    fun learnMoreLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Learn more"
+        AppLanguage.HINDI -> "और जानें"
+        AppLanguage.MARATHI -> "अधिक जाणून घ्या"
+    }
+
+    fun hideDetailsLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Hide details"
+        AppLanguage.HINDI -> "विवरण छिपाएँ"
+        AppLanguage.MARATHI -> "तपशील लपवा"
+    }
+
+    fun howToTurnOffLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "How to turn it off"
+        AppLanguage.HINDI -> "इसे बंद कैसे करें"
+        AppLanguage.MARATHI -> "हे बंद कसे करावे"
+    }
+
+    fun allowMicrophoneButton(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Allow Microphone"
+        AppLanguage.HINDI -> "माइक्रोफ़ोन अनुमति दें"
+        AppLanguage.MARATHI -> "मायक्रोफोन परवानगी द्या"
+    }
+
+    fun allowContactsButton(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Allow Contacts & Calling"
+        AppLanguage.HINDI -> "संपर्क और कॉल की अनुमति दें"
+        AppLanguage.MARATHI -> "संपर्क आणि कॉल परवानगी द्या"
+    }
+
+    fun permissionMicLearnMore(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Audio is captured only after you tap Speak, and stops immediately when you tap Stop."
+        AppLanguage.HINDI -> "ऑडियो केवल बोलने के लिए टैप करने के बाद लिया जाता है, और रोकने पर तुरंत बंद होता है।"
+        AppLanguage.MARATHI -> "तुम्ही बोलण्यासाठी टॅप केल्यावरच आवाज घेतला जातो आणि थांबवल्यावर लगेच बंद होतो."
+    }
+
+    fun permissionMicTurnOff(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Open Phone Settings -> Apps -> ElderAssist -> Permissions -> Microphone -> Don't allow."
+        AppLanguage.HINDI -> "फ़ोन सेटिंग्स -> ऐप्स -> ElderAssist -> अनुमतियाँ -> माइक्रोफ़ोन -> अनुमति न दें।"
+        AppLanguage.MARATHI -> "फोन सेटिंग्ज -> ॲप्स -> ElderAssist -> परवानग्या -> मायक्रोफोन -> परवानगी नाकारा."
+    }
+
+    fun permissionContactsLearnMore(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Contacts are matched locally on your phone. Phone numbers are masked in previews and never logged to history."
+        AppLanguage.HINDI -> "संपर्क आपके फ़ोन पर ही जाँचे जाते हैं। फ़ोन नंबर इतिहास में दर्ज नहीं होते।"
+        AppLanguage.MARATHI -> "संपर्क तुमच्या फोनवरच तपासले जातात. फोन नंबर इतिहासात जतन केले जात नाहीत."
+    }
+
+    fun permissionContactsTurnOff(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Open Phone Settings -> Apps -> ElderAssist -> Permissions -> Contacts -> Don't allow."
+        AppLanguage.HINDI -> "फ़ोन सेटिंग्स -> ऐप्स -> ElderAssist -> अनुमतियाँ -> संपर्क -> अनुमति न दें।"
+        AppLanguage.MARATHI -> "फोन सेटिंग्ज -> ॲप्स -> ElderAssist -> परवानग्या -> संपर्क -> परवानगी नाकारा."
+    }
+
+    fun permissionAccessibilityGoodToKnow(needsRestricted: Boolean, lang: AppLanguage): String = when {
+        needsRestricted -> when (lang) {
+            AppLanguage.ENGLISH -> "Android 13+ Note: If Accessibility is greyed out with 'Restricted setting', tap 'Open App Info' below, tap ⋮ in the top-right corner, and choose 'Allow restricted settings'."
+            AppLanguage.HINDI -> "Android 13+ सूचना: यदि सुलभता विकल्प बंद दिखे, तो नीचे 'ऐप जानकारी खोलें' पर टैप करें, ऊपर दाईं ओर ⋮ दबाएँ और 'Allow restricted settings' चुनें।"
+            AppLanguage.MARATHI -> "Android 13+ टीप: सुलभता पर्याय बंद दिसत असल्यास, खाली 'ॲप माहिती उघडा' वर टॅप करा, वर उजवीकडे ⋮ दाबून 'Allow restricted settings' निवडा."
+        }
+        else -> when (lang) {
+            AppLanguage.ENGLISH -> "Good to know: Turning on Master AI does not turn on Accessibility automatically. You enable it yourself in Android settings."
+            AppLanguage.HINDI -> "जानकारी: मास्टर एआई चालू करने से सुलभता अपने-आप चालू नहीं होती। इसे आपको एंड्रॉइड सेटिंग्स में चालू करना होता है।"
+            AppLanguage.MARATHI -> "माहिती: मास्टर एआय सुरू केल्यास सुलभता आपोआप सुरू होत नाही. ती तुम्ही अँड्रॉइड सेटिंग्जमध्ये सुरू करू शकता."
+        }
+    }
+
+    fun permissionAccessibilityLearnMore(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "ElderAssist ignores password, OTP, banking, and payment screens, and never inspects apps when idle."
+        AppLanguage.HINDI -> "एल्डरअसिस्ट पासवर्ड, ओटीपी, बैंकिंग और भुगतान स्क्रीन को अनदेखा करता है।"
+        AppLanguage.MARATHI -> "एल्डरअसिस्ट पासवर्ड, ओटीपी, बँकिंग आणि पेमेंट स्क्रीनकडे दुर्लक्ष करतो."
+    }
+
+    fun permissionAccessibilityTurnOff(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Open Phone Settings -> Accessibility -> ElderAssist Navigation Helper -> Turn Off."
+        AppLanguage.HINDI -> "फ़ोन सेटिंग्स -> सुलभता -> ElderAssist Navigation Helper -> बंद करें।"
+        AppLanguage.MARATHI -> "फोन सेटिंग्ज -> सुलभता -> ElderAssist Navigation Helper -> बंद करा."
+    }
+
+    fun openAppInfoStep1(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Open App Info (Step 1)"
+        AppLanguage.HINDI -> "ऐप जानकारी खोलें (चरण 1)"
+        AppLanguage.MARATHI -> "ॲप माहिती उघडा (टप्पा १)"
+    }
+
+    fun openAccessibilityStep2(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Go to Accessibility Settings (Step 2)"
+        AppLanguage.HINDI -> "सुलभता सेटिंग्स खोलें (चरण 2)"
+        AppLanguage.MARATHI -> "सुलभता सेटिंग्ज उघडा (टप्पा २)"
+    }
+
+    fun setUpAccessibilityButton(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Set up Accessibility"
+        AppLanguage.HINDI -> "सुलभता सेटअप करें"
+        AppLanguage.MARATHI -> "सुलभता सेटअप करा"
+    }
+
+    fun permissionInternetTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Internet & AI"
+        AppLanguage.HINDI -> "इंटरनेट और एआई"
+        AppLanguage.MARATHI -> "इंटरनेट आणि एआय"
+    }
+
+    fun permissionInternetDesc(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Used only when a phrase isn't recognized locally, so Gemini can interpret your intent safely."
+        AppLanguage.HINDI -> "केवल तब उपयोग होता है जब स्थानीय स्तर पर आदेश समझ न आए, ताकि जेमिनी सुरक्षित मदद कर सके।"
+        AppLanguage.MARATHI -> "स्थानिक पातळीवर आदेश न समजल्यास जेमिनी सुरक्षित मदत करण्यासाठी वापरते."
+    }
+
+    fun permissionInternetLearnMore(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Standard commands like Bluetooth, Wi-Fi, and Display settings work offline without calling Gemini."
+        AppLanguage.HINDI -> "ब्लूटूथ, वाई-फ़ाई और डिस्प्ले जैसे सामान्य आदेश बिना इंटरनेट के भी काम करते हैं।"
+        AppLanguage.MARATHI -> "ब्लूटूथ, वाय-फाय आणि डिस्प्ले यांसारखे सामान्य आदेश इंटरनेटशिवायही काम करतात."
+    }
+
+    fun permissionInternetTurnOff(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Pause Master AI anytime on the Master AI screen, or open App Info to restrict background data."
+        AppLanguage.HINDI -> "मास्टर एआई स्क्रीन पर जाकर कभी भी एआई को रोकें।"
+        AppLanguage.MARATHI -> "मास्टर एआय स्क्रीनवर जाऊन कधीही एआय थांबवा."
+    }
+
+    fun openAppInfoButton(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Open App Info"
+        AppLanguage.HINDI -> "ऐप जानकारी खोलें"
+        AppLanguage.MARATHI -> "ॲप माहिती उघडा"
+    }
+
+    // First-Launch All-in-One Permissions Onboarding Dialog
+    fun onboardingTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Quick One-Time Setup"
+        AppLanguage.HINDI -> "एक बार का आसान सेटअप"
+        AppLanguage.MARATHI -> "एकदाच सोपा सेटअप"
+    }
+
+    fun onboardingSubtitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Allow permissions once now so ElderAssist works smoothly without asking again."
+        AppLanguage.HINDI -> "एक साथ सभी ज़रूरी अनुमतियाँ दें ताकि ऐप बिना किसी रुकावट के काम करे।"
+        AppLanguage.MARATHI -> "आताच सर्व आवश्यक परवानग्या द्या जेणेकरून ॲप अडथळ्याशिवाय काम करेल."
+    }
+
+    fun allowAllPermissionsButton(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Allow Permissions Now"
+        AppLanguage.HINDI -> "सभी अनुमतियाँ दें"
+        AppLanguage.MARATHI -> "सर्व परवानग्या द्या"
+    }
+
+    fun continueToAppButton(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Continue"
+        AppLanguage.HINDI -> "आगे बढ़ें"
+        AppLanguage.MARATHI -> "पुढे जा"
+    }
+
+    // History, Help & App Settings remaining strings
+    fun todayLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Today"
+        AppLanguage.HINDI -> "आज"
+        AppLanguage.MARATHI -> "आज"
+    }
+
+    fun earlierLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Earlier"
+        AppLanguage.HINDI -> "पहले"
+        AppLanguage.MARATHI -> "पूर्वी"
+    }
+
+    fun detailsLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Details"
+        AppLanguage.HINDI -> "विवरण"
+        AppLanguage.MARATHI -> "तपशील"
+    }
+
+    fun closeLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Close"
+        AppLanguage.HINDI -> "बंद करें"
+        AppLanguage.MARATHI -> "बंद करा"
+    }
+
+    fun clearHistoryConfirmTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Clear activity history?"
+        AppLanguage.HINDI -> "क्या गतिविधि इतिहास साफ़ करें?"
+        AppLanguage.MARATHI -> "हालचालींचा इतिहास पुसायचा का?"
+    }
+
+    fun clearHistoryConfirmBody(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "This removes only ElderAssist's local activity list. It does not change your contacts, phone settings, or permissions."
+        AppLanguage.HINDI -> "यह केवल एल्डरअसिस्ट की स्थानीय सूची हटाता है। इससे आपके संपर्क या सेटिंग्स नहीं बदलेंगी।"
+        AppLanguage.MARATHI -> "हे फक्त एल्डरअसिस्टची स्थानिक यादी काढते. याने तुमचे संपर्क किंवा सेटिंग्ज बदलणार नाहीत."
+    }
+
+    fun trySayingTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Try saying..."
+        AppLanguage.HINDI -> "यह बोलकर देखें..."
+        AppLanguage.MARATHI -> "हे बोलून पहा..."
+    }
+
+    fun voiceExamplesBadge(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Voice Examples"
+        AppLanguage.HINDI -> "उदाहरण"
+        AppLanguage.MARATHI -> "उदाहरणे"
+    }
+
+    fun listenButton(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Listen"
+        AppLanguage.HINDI -> "सुनें"
+        AppLanguage.MARATHI -> "ऐका"
+    }
+
+    fun guidesTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Guides"
+        AppLanguage.HINDI -> "मार्गदर्शिका"
+        AppLanguage.MARATHI -> "मार्गदर्शक"
+    }
+
+    fun gotItButton(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Got it"
+        AppLanguage.HINDI -> "समझ गया"
+        AppLanguage.MARATHI -> "समजले"
+    }
+
+    fun aboutElderAssistLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "About ElderAssist"
+        AppLanguage.HINDI -> "एल्डरअसिस्ट के बारे में"
+        AppLanguage.MARATHI -> "एल्डरअसिस्ट बद्दल"
+    }
+
+    fun soundAndTouchTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Sound & Touch"
+        AppLanguage.HINDI -> "ध्वनि और स्पर्श"
+        AppLanguage.MARATHI -> "आवाज आणि स्पर्श"
+    }
+
+    fun hapticsTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Haptics"
+        AppLanguage.HINDI -> "स्पर्श कंपन"
+        AppLanguage.MARATHI -> "स्पर्श कंपन"
+    }
+
+    fun hapticsSubtitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Gentle vibration on tap"
+        AppLanguage.HINDI -> "टैप करने पर हल्का कंपन"
+        AppLanguage.MARATHI -> "टॅप केल्यावर सौम्य कंपन"
+    }
+
+    fun resetFooterNote(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Does not change phone settings or delete contacts."
+        AppLanguage.HINDI -> "फ़ोन की सेटिंग्स नहीं बदलतीं और संपर्क नहीं हटते।"
+        AppLanguage.MARATHI -> "फोनच्या सेटिंग्ज बदलत नाहीत आणि संपर्क हटवले जात नाहीत."
+    }
+
+    fun resetConfirmTitle(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Reset app preferences?"
+        AppLanguage.HINDI -> "ऐप प्राथमिकताएँ रीसेट करें?"
+        AppLanguage.MARATHI -> "ॲप प्राधान्ये रीसेट करायची का?"
+    }
+
+    fun resetConfirmBody(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "This restores theme, text size, language, and speech preferences to defaults."
+        AppLanguage.HINDI -> "यह थीम, अक्षर आकार, भाषा और आवाज़ सेटिंग्स को पहले जैसा कर देता है।"
+        AppLanguage.MARATHI -> "यामुळे थीम, अक्षर आकार, भाषा आणि आवाज सेटिंग्ज मूळ स्थितीत येतात."
+    }
+
+    fun resetActionLabel(lang: AppLanguage): String = when (lang) {
+        AppLanguage.ENGLISH -> "Reset"
+        AppLanguage.HINDI -> "रीसेट करें"
+        AppLanguage.MARATHI -> "रीसेट करा"
+    }
 }
