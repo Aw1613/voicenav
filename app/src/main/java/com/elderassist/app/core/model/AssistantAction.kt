@@ -72,6 +72,11 @@ sealed interface AssistantAction {
         val isVideo: Boolean = false
     ) : AssistantAction
 
+    data class SendMessage(
+        val recipient: String,
+        val messageBody: String? = null
+    ) : AssistantAction
+
     data object GoHome : AssistantAction
     data object GoBack : AssistantAction
     data object OpenRecents : AssistantAction

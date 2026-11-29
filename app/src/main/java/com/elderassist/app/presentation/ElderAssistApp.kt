@@ -99,21 +99,23 @@ fun ElderAssistApp(
                 modifier = Modifier.blur(if (showLanguageDialog) 12.dp else 0.dp),
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 topBar = {
-                    ElderAssistTopBar(
-                        title = AppStrings.routeTitle(currentRoute, currentLanguage),
-                        isMasterAiReady = state.preferences.masterAiEnabled,
-                        isListening = state.isListening,
-                        currentLanguage = currentLanguage,
-                        onMenuClick = { scope.launch { drawerState.open() } },
-                        onHelpClick = { navigateTo(ElderAssistRoute.HELP) },
-                        onProfileClick = { navigateTo(ElderAssistRoute.PRIVACY) }
-                    )
+                    if (currentRoute != ElderAssistRoute.HOME) {
+                        ElderAssistTopBar(
+                            title = AppStrings.routeTitle(currentRoute, currentLanguage),
+                            isMasterAiReady = state.preferences.masterAiEnabled,
+                            isListening = state.isListening,
+                            currentLanguage = currentLanguage,
+                            onMenuClick = { scope.launch { drawerState.open() } },
+                            onHelpClick = { navigateTo(ElderAssistRoute.HELP) },
+                            onProfileClick = { navigateTo(ElderAssistRoute.PRIVACY) }
+                        )
+                    }
                 }
             ) { innerPadding ->
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
+                        .then(if (currentRoute != ElderAssistRoute.HOME) Modifier.padding(innerPadding) else Modifier)
                 ) {
                     NavHost(
                         navController = navController,
@@ -123,6 +125,8 @@ fun ElderAssistApp(
                         composable(ElderAssistRoute.HOME.route) {
                             HomeScreen(
                                 state = state,
+                                onMenuClick = { scope.launch { drawerState.open() } },
+                                onSettingsClick = { navigateTo(ElderAssistRoute.APP_SETTINGS) },
                                 onQuickSetting = viewModel::openQuickSetting,
                                 onGoHome = { viewModel.triggerGlobalAction(AssistantAction.GoHome) },
                                 onProposeCreateContact = viewModel::proposeCreateContact,
@@ -131,7 +135,12 @@ fun ElderAssistApp(
                                 onSelectClarification = viewModel::selectClarificationOption,
                                 onSelectContact = viewModel::selectContactCandidate,
                                 onDismissContactChoice = viewModel::dismissContactSelection,
-                                onOpenPermissions = { navigateTo(ElderAssistRoute.PRIVACY) }
+                                onOpenPermissions = { navigateTo(ElderAssistRoute.PRIVACY) },
+                                onLanguageClick = { showLanguageDialog = true },
+                                onMicClick = viewModel::onMicButtonTapped,
+                                onToggleText = viewModel::setTextSheetOpen,
+                                onManualInputChange = viewModel::onManualInputChanged,
+                                onSubmitManual = viewModel::submitManualCommand
                             )
                         }
 
@@ -220,24 +229,22 @@ fun ElderAssistApp(
                         }
                     }
 
-                    // Persistent CMP-01 AssistantBar across all screens (lifts smoothly above IME keyboard)
-                    AssistantBar(
-                        isListening = state.isListening,
-                        isTextOpen = state.isTextSheetOpen,
-                        manualInput = state.manualInput,
-                        primaryLabelIdle = if (currentRoute == ElderAssistRoute.HOME) {
-                            AppStrings.tapToSpeak(currentLanguage)
-                        } else {
-                            AppStrings.askElderAssist(currentLanguage)
-                        },
-                        currentLanguage = currentLanguage,
-                        onLanguageClick = { showLanguageDialog = true },
-                        onMicClick = viewModel::onMicButtonTapped,
-                        onToggleText = viewModel::setTextSheetOpen,
-                        onManualInputChange = viewModel::onManualInputChanged,
-                        onSubmitManual = viewModel::submitManualCommand,
-                        modifier = Modifier.align(Alignment.BottomCenter)
-                    )
+                    // Persistent CMP-01 AssistantBar on screens other than HOME (HomeScreen has its own integrated bottom bar)
+                    if (currentRoute != ElderAssistRoute.HOME) {
+                        AssistantBar(
+                            isListening = state.isListening,
+                            isTextOpen = state.isTextSheetOpen,
+                            manualInput = state.manualInput,
+                            primaryLabelIdle = AppStrings.askElderAssist(currentLanguage),
+                            currentLanguage = currentLanguage,
+                            onLanguageClick = { showLanguageDialog = true },
+                            onMicClick = viewModel::onMicButtonTapped,
+                            onToggleText = viewModel::setTextSheetOpen,
+                            onManualInputChange = viewModel::onManualInputChanged,
+                            onSubmitManual = viewModel::submitManualCommand,
+                            modifier = Modifier.align(Alignment.BottomCenter)
+                        )
+                    }
                 }
             }
 

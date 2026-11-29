@@ -55,6 +55,7 @@ class ActionValidator(
             is AssistantAction.OpenNamedApp,
             is AssistantAction.PlaceCall,
             is AssistantAction.PlaceWhatsAppCall,
+            is AssistantAction.SendMessage,
             AssistantAction.GoHome -> ValidationResult.Valid(plan)
 
             AssistantAction.GoBack,

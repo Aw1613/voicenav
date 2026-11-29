@@ -79,6 +79,12 @@ class ActionDispatcher(
             confirmationGranted = context.confirmationGranted,
             appLanguage = context.appLanguage
         )
+        is AssistantAction.SendMessage -> contactsHandler.messageContact(
+            recipient = action.recipient,
+            messageBody = action.messageBody,
+            confirmationGranted = context.confirmationGranted,
+            appLanguage = context.appLanguage
+        )
 
         AssistantAction.GoHome -> {
             val outcome = intentExecutor?.goHome()
