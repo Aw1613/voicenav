@@ -120,6 +120,7 @@ class ActivityHistoryRepository(
 
             is AssistantAction.PlaceCall -> "ACT-CALL" to "Called ${action.recipient}"
             is AssistantAction.PlaceWhatsAppCall -> "ACT-WACALL" to "WhatsApp called ${action.recipient}"
+            is AssistantAction.SendMessage -> "ACT-SMS" to "Messaged ${action.recipient}"
 
             AssistantAction.GoHome -> ActionId.GO_HOME.code to "Returned to Home screen"
             AssistantAction.GoBack -> ActionId.GO_BACK.code to "Navigated Back"

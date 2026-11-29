@@ -164,12 +164,6 @@ class CommandParser {
             )
         }
 
-        if (Regex("""\b(send (?:a )?(?:message|text|sms))\b""").containsMatchIn(text)) {
-            return ParseOutcome.ProhibitedOrUnsupported(
-                message = "Sending messages directly is not supported yet. Try 'Open Messages' or 'Open WhatsApp'."
-            )
-        }
-
         return null
     }
 
@@ -404,6 +398,34 @@ class CommandParser {
                 return ParseOutcome.Matched(
                     action = AssistantAction.PlaceCall(target),
                     summaryForUser = "Calling $target."
+                )
+            }
+        }
+
+        // Messaging in Hindi/Marathi (Subject first): "bhaskar ko message karo" / "bhaskar la message kara" / "bhaskar ko text karo" / "bhaskar ko sms karo"
+        val msgSubjectFirstMatch = Regex(
+            """^(?:kripya |jara |please |can you )?([a-zA-Z0-9\u0900-\u097F+\s\-]{2,40}?)(?: ko| la| को| ला) (?:message|text|sms|मैसेज|मेसेज|संदेश)(?: karo| kara| bhejo| pathva| पाठवा| भेजो| करो| करा)?$"""
+        ).find(text)
+        if (msgSubjectFirstMatch != null) {
+            val target = msgSubjectFirstMatch.groupValues[1].trim()
+            if (target.isNotEmpty() && !isSettingKeyword(target.lowercase())) {
+                return ParseOutcome.Matched(
+                    action = AssistantAction.SendMessage(target),
+                    summaryForUser = "Sending message to $target."
+                )
+            }
+        }
+
+        // Messaging in English/Verb first: "message Mom", "text Rahul", "sms John", "send message to Rahul", "send a message to Mom", "मैसेज करो राहुल"
+        val msgMatch = Regex(
+            """^(?:please |can you |could you |kripya )?(?:send (?:a )?(?:message|text|sms) to|message|text|sms|मैसेज करो|मेसेज करा|संदेश पाठवा)(?: to| ko| la| को| ला)? ([a-zA-Z0-9\u0900-\u097F+\s\-]{2,40})$"""
+        ).find(text)
+        if (msgMatch != null) {
+            val target = msgMatch.groupValues[1].trim()
+            if (target.isNotEmpty() && !isSettingKeyword(target.lowercase())) {
+                return ParseOutcome.Matched(
+                    action = AssistantAction.SendMessage(target),
+                    summaryForUser = "Sending message to $target."
                 )
             }
         }

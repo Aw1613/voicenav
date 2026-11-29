@@ -179,4 +179,19 @@ class CommandParserTest {
         val openApp = (parser.parse("youtube ughada") as ParseOutcome.Matched).action
         assertEquals(AssistantAction.OpenNamedApp("youtube"), openApp)
     }
+
+    @Test
+    fun `messaging commands match in english hindi and marathi`() {
+        val msgMom = (parser.parse("message Mom") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.SendMessage("Mom"), msgMom)
+
+        val sendMsg = (parser.parse("send message to Rahul") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.SendMessage("Rahul"), sendMsg)
+
+        val hindiMsg = (parser.parse("bhaskar ko message karo") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.SendMessage("bhaskar"), hindiMsg)
+
+        val marathiMsg = (parser.parse("bhaskar la message kara") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.SendMessage("bhaskar"), marathiMsg)
+    }
 }

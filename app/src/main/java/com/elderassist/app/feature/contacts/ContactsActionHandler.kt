@@ -58,16 +58,25 @@ class ContactsActionHandler(
         // Contact name resolution
         if (contactsRepository.hasReadPermission()) {
             val matches = contactsRepository.searchContacts(clean)
-            val exactMatch = matches.firstOrNull {
-                it.displayName.trim().equals(clean, ignoreCase = true) ||
-                it.displayName.trim().equals("my $clean", ignoreCase = true)
+
+            // When confusion is present (multiple matches exist), return the list of contacts
+            if (matches.size > 1) {
+                val sorted = matches.sortedByDescending {
+                    when {
+                        it.displayName.trim().equals(clean, ignoreCase = true) -> 3
+                        it.displayName.trim().equals("my $clean", ignoreCase = true) -> 2
+                        it.displayName.trim().startsWith(clean, ignoreCase = true) -> 1
+                        else -> 0
+                    }
+                }
+                return ActionExecutionResult.NeedsContactSelection(
+                    query = clean,
+                    candidates = sorted,
+                    pendingAction = AssistantAction.PlaceCall(clean)
+                )
             }
 
-            var resolvedTarget: ContactCandidate? = exactMatch
-
-            if (resolvedTarget == null && matches.size == 1) {
-                resolvedTarget = matches.first()
-            }
+            var resolvedTarget: ContactCandidate? = if (matches.size == 1) matches.first() else null
 
             // If still no unambiguous match, query contacts and invoke Gemini AI String Matcher
             if (resolvedTarget == null) {
@@ -76,7 +85,21 @@ class ContactsActionHandler(
                     val candidateNames = allContacts.map { it.displayName }
                     val matchedName = geminiEntityMatcher?.matchContact(clean, candidateNames, appLanguage)
                     if (matchedName != null) {
-                        resolvedTarget = allContacts.firstOrNull { it.displayName.equals(matchedName, ignoreCase = true) }
+                        val aiMatches = allContacts.filter {
+                            it.displayName.contains(matchedName, ignoreCase = true) ||
+                            matchedName.contains(it.displayName, ignoreCase = true)
+                        }
+                        if (aiMatches.size > 1) {
+                            return ActionExecutionResult.NeedsContactSelection(
+                                query = clean,
+                                candidates = aiMatches,
+                                pendingAction = AssistantAction.PlaceCall(clean)
+                            )
+                        } else if (aiMatches.isNotEmpty()) {
+                            resolvedTarget = aiMatches.first()
+                        } else {
+                            resolvedTarget = allContacts.firstOrNull { it.displayName.equals(matchedName, ignoreCase = true) }
+                        }
                     }
                 }
             }
@@ -96,20 +119,6 @@ class ContactsActionHandler(
                 } else {
                     ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not place call.")
                 }
-            } else if (matches.size > 1) {
-                val sorted = matches.sortedByDescending {
-                    when {
-                        it.displayName.trim().equals(clean, ignoreCase = true) -> 3
-                        it.displayName.trim().equals("my $clean", ignoreCase = true) -> 2
-                        it.displayName.trim().startsWith(clean, ignoreCase = true) -> 1
-                        else -> 0
-                    }
-                }
-                return ActionExecutionResult.NeedsContactSelection(
-                    query = clean,
-                    candidates = sorted,
-                    pendingAction = AssistantAction.PlaceCall(clean)
-                )
             }
         }
 
@@ -157,16 +166,25 @@ class ContactsActionHandler(
 
         if (contactsRepository.hasReadPermission()) {
             val matches = contactsRepository.searchContacts(clean)
-            val exactMatch = matches.firstOrNull {
-                it.displayName.trim().equals(clean, ignoreCase = true) ||
-                it.displayName.trim().equals("my $clean", ignoreCase = true)
+
+            // When confusion is present (multiple matches exist), return the list of contacts
+            if (matches.size > 1) {
+                val sorted = matches.sortedByDescending {
+                    when {
+                        it.displayName.trim().equals(clean, ignoreCase = true) -> 3
+                        it.displayName.trim().equals("my $clean", ignoreCase = true) -> 2
+                        it.displayName.trim().startsWith(clean, ignoreCase = true) -> 1
+                        else -> 0
+                    }
+                }
+                return ActionExecutionResult.NeedsContactSelection(
+                    query = clean,
+                    candidates = sorted,
+                    pendingAction = AssistantAction.PlaceWhatsAppCall(clean, isVideo = isVideo)
+                )
             }
 
-            var resolvedTarget: ContactCandidate? = exactMatch
-
-            if (resolvedTarget == null && matches.size == 1) {
-                resolvedTarget = matches.first()
-            }
+            var resolvedTarget: ContactCandidate? = if (matches.size == 1) matches.first() else null
 
             // If not found, use Gemini AI String Matcher
             if (resolvedTarget == null) {
@@ -175,7 +193,21 @@ class ContactsActionHandler(
                     val candidateNames = allContacts.map { it.displayName }
                     val matchedName = geminiEntityMatcher?.matchContact(clean, candidateNames, appLanguage)
                     if (matchedName != null) {
-                        resolvedTarget = allContacts.firstOrNull { it.displayName.equals(matchedName, ignoreCase = true) }
+                        val aiMatches = allContacts.filter {
+                            it.displayName.contains(matchedName, ignoreCase = true) ||
+                            matchedName.contains(it.displayName, ignoreCase = true)
+                        }
+                        if (aiMatches.size > 1) {
+                            return ActionExecutionResult.NeedsContactSelection(
+                                query = clean,
+                                candidates = aiMatches,
+                                pendingAction = AssistantAction.PlaceWhatsAppCall(clean, isVideo = isVideo)
+                            )
+                        } else if (aiMatches.isNotEmpty()) {
+                            resolvedTarget = aiMatches.first()
+                        } else {
+                            resolvedTarget = allContacts.firstOrNull { it.displayName.equals(matchedName, ignoreCase = true) }
+                        }
                     }
                 }
             }
@@ -195,7 +227,48 @@ class ContactsActionHandler(
                 } else {
                     ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not start $callType.")
                 }
-            } else if (matches.size > 1) {
+            }
+        }
+
+        if (!confirmationGranted) {
+            return ActionExecutionResult.NeedsConfirmation(
+                title = AppStrings.whatsAppCallConfirmationTitle(clean, isVideo, appLanguage),
+                previewMessage = AppStrings.whatsAppCallConfirmationMessage(clean, clean, isVideo, appLanguage),
+                action = AssistantAction.PlaceWhatsAppCall(clean, isVideo = isVideo)
+            )
+        }
+        val outcome = intentExecutor.placeWhatsAppCall(clean, isVideo = isVideo)
+        return if (outcome.launched) {
+            ActionExecutionResult.Executed(AppStrings.whatsAppCallingNotification(clean, isVideo, appLanguage))
+        } else {
+            ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not start $callType.")
+        }
+    }
+
+    fun messageContact(
+        recipient: String,
+        messageBody: String? = null,
+        confirmationGranted: Boolean = false,
+        appLanguage: AppLanguage = AppLanguage.ENGLISH
+    ): ActionExecutionResult {
+        val clean = recipient.trim()
+        val digits = clean.filter { it.isDigit() || it == '+' }
+
+        // Raw phone number
+        if (digits.length in 7..15 && clean.all { it.isDigit() || it == '+' || it == '-' || it == ' ' || it == '(' || it == ')' }) {
+            val outcome = intentExecutor.launchSmsTo(clean, messageBody)
+            return if (outcome.launched) {
+                ActionExecutionResult.Executed("Opening Messages for $clean.")
+            } else {
+                ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not open Messages.")
+            }
+        }
+
+        if (contactsRepository.hasReadPermission()) {
+            val matches = contactsRepository.searchContacts(clean)
+
+            // When confusion is present (multiple matches exist), return the list of contacts
+            if (matches.size > 1) {
                 val sorted = matches.sortedByDescending {
                     when {
                         it.displayName.trim().equals(clean, ignoreCase = true) -> 3
@@ -207,10 +280,56 @@ class ContactsActionHandler(
                 return ActionExecutionResult.NeedsContactSelection(
                     query = clean,
                     candidates = sorted,
-                    pendingAction = AssistantAction.PlaceWhatsAppCall(clean, isVideo = isVideo)
+                    pendingAction = AssistantAction.SendMessage(clean, messageBody)
                 )
             }
+
+            var resolvedTarget: ContactCandidate? = if (matches.size == 1) matches.first() else null
+
+            // If not found, use Gemini AI String Matcher
+            if (resolvedTarget == null) {
+                val allContacts = contactsRepository.getAllContacts(limit = 100)
+                if (allContacts.isNotEmpty()) {
+                    val candidateNames = allContacts.map { it.displayName }
+                    val matchedName = geminiEntityMatcher?.matchContact(clean, candidateNames, appLanguage)
+                    if (matchedName != null) {
+                        val aiMatches = allContacts.filter {
+                            it.displayName.contains(matchedName, ignoreCase = true) ||
+                            matchedName.contains(it.displayName, ignoreCase = true)
+                        }
+                        if (aiMatches.size > 1) {
+                            return ActionExecutionResult.NeedsContactSelection(
+                                query = clean,
+                                candidates = aiMatches,
+                                pendingAction = AssistantAction.SendMessage(clean, messageBody)
+                            )
+                        } else if (aiMatches.isNotEmpty()) {
+                            resolvedTarget = aiMatches.first()
+                        } else {
+                            resolvedTarget = allContacts.firstOrNull { it.displayName.equals(matchedName, ignoreCase = true) }
+                        }
+                    }
+                }
+            }
+
+            if (resolvedTarget != null) {
+                val phone = resolvedTarget.rawPhoneNumber ?: resolvedTarget.phoneHint ?: resolvedTarget.displayName
+                val outcome = intentExecutor.launchSmsTo(phone, messageBody)
+                return if (outcome.launched) {
+                    ActionExecutionResult.Executed("Opening Messages for ${resolvedTarget.displayName}.")
+                } else {
+                    ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not open Messages.")
+                }
+            }
         }
+
+        val outcome = intentExecutor.launchSmsTo(clean, messageBody)
+        return if (outcome.launched) {
+            ActionExecutionResult.Executed("Opening Messages for $clean.")
+        } else {
+            ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not open Messages.")
+        }
+    }
 
         if (!confirmationGranted) {
             return ActionExecutionResult.NeedsConfirmation(

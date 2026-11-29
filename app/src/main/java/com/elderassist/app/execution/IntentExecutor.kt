@@ -342,14 +342,50 @@ class IntentExecutor(
         )
     }
 
+    fun launchSmsTo(recipientPhoneOrQuery: String, messageBody: String? = null): IntentLaunchOutcome {
+        val clean = recipientPhoneOrQuery.trim()
+        val digits = clean.filter { it.isDigit() || it == '+' }
+        val target = if (digits.length in 3..15) digits else clean
+        val uri = android.net.Uri.parse("smsto:$target")
+        val smsIntent = Intent(Intent.ACTION_SENDTO, uri).apply {
+            if (!messageBody.isNullOrBlank()) {
+                putExtra("sms_body", messageBody)
+            }
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val outcome = launchIntent(smsIntent, "Could not open Messages.")
+        if (outcome.launched) return outcome
+
+        // Fallback: ACTION_VIEW with sms:
+        val viewIntent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("sms:$target")).apply {
+            if (!messageBody.isNullOrBlank()) {
+                putExtra("sms_body", messageBody)
+            }
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        return launchIntent(viewIntent, "Could not open Messages.")
+    }
+
     fun placeCall(recipientNumberOrQuery: String, directCall: Boolean = true): IntentLaunchOutcome {
         val clean = recipientNumberOrQuery.trim()
         val digits = clean.filter { it.isDigit() || it == '+' }
-        val uri = if (digits.length >= 3) {
-            android.net.Uri.parse("tel:$digits")
-        } else {
-            android.net.Uri.parse("tel:${android.net.Uri.encode(clean)}")
+        if (digits.length > 15) {
+            return IntentLaunchOutcome(
+                launched = false,
+                usedFallback = false,
+                resolvedPackage = null,
+                errorMessage = "Invalid phone number: too many digits."
+            )
         }
+        if (digits.length < 3) {
+            return IntentLaunchOutcome(
+                launched = false,
+                usedFallback = false,
+                resolvedPackage = null,
+                errorMessage = "Invalid phone number."
+            )
+        }
+        val uri = android.net.Uri.parse("tel:$digits")
 
         // 1. Try direct call if CALL_PHONE permission is granted
         if (directCall && context.checkSelfPermission(android.Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {

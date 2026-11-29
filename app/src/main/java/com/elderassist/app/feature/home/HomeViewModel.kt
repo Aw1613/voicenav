@@ -411,7 +411,17 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             executeDirectAction(
                 action = callAction,
                 source = ActionSource.DETERMINISTIC,
-                summary = "Calling ${candidate.displayName}."
+                summary = "Calling ${candidate.displayName}.",
+                confirmationGranted = true
+            )
+        } else if (choice.pendingAction is AssistantAction.SendMessage) {
+            val phone = candidate.rawPhoneNumber ?: candidate.phoneHint ?: candidate.displayName
+            val msgAction = AssistantAction.SendMessage(phone, (choice.pendingAction as AssistantAction.SendMessage).messageBody)
+            executeDirectAction(
+                action = msgAction,
+                source = ActionSource.DETERMINISTIC,
+                summary = "Opening Messages for ${candidate.displayName}.",
+                confirmationGranted = true
             )
         } else if (choice.pendingAction is AssistantAction.PlaceWhatsAppCall) {
             val isVideo = (choice.pendingAction as AssistantAction.PlaceWhatsAppCall).isVideo
@@ -420,7 +430,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             executeDirectAction(
                 action = waAction,
                 source = ActionSource.DETERMINISTIC,
-                summary = "Starting WhatsApp call with ${candidate.displayName}."
+                summary = "Starting WhatsApp call with ${candidate.displayName}.",
+                confirmationGranted = true
             )
         } else {
             val phoneDetail = candidate.phoneHint?.let { " (phone $it)" }.orEmpty()
