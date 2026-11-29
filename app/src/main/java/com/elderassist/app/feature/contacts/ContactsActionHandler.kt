@@ -331,21 +331,6 @@ class ContactsActionHandler(
         }
     }
 
-        if (!confirmationGranted) {
-            return ActionExecutionResult.NeedsConfirmation(
-                title = AppStrings.whatsAppCallConfirmationTitle(clean, isVideo, appLanguage),
-                previewMessage = AppStrings.whatsAppCallConfirmationMessage(clean, clean, isVideo, appLanguage),
-                action = AssistantAction.PlaceWhatsAppCall(clean, isVideo = isVideo)
-            )
-        }
-        val outcome = intentExecutor.placeWhatsAppCall(clean, isVideo = isVideo)
-        return if (outcome.launched) {
-            ActionExecutionResult.Executed(AppStrings.whatsAppCallingNotification(clean, isVideo, appLanguage))
-        } else {
-            ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not start $callType.")
-        }
-    }
-
     fun searchContact(query: String): ActionExecutionResult {
         if (!contactsRepository.hasReadPermission()) {
             return ActionExecutionResult.Failed(
