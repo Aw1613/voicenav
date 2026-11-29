@@ -8,6 +8,7 @@ on:
       - api-voicenav
       - "Language+*"
       - "language-*"
+      - Home_Demo
   workflow_dispatch:
 
 jobs:
