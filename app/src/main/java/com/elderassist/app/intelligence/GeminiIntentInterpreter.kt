@@ -135,7 +135,7 @@ class GeminiIntentInterpreter(
             )
         }
 
-        return parseAndValidateResponse(jsonString)
+        return parseAndValidateResponse(jsonString, transcript)
     }
 
     private fun resolveDestination(raw: String?): SettingDestination? {
@@ -157,7 +157,7 @@ class GeminiIntentInterpreter(
             }
     }
 
-    fun parseAndValidateResponse(rawJson: String): IntentInterpretationResult {
+    fun parseAndValidateResponse(rawJson: String, userTranscript: String? = null): IntentInterpretationResult {
         val dto = try {
             GeminiStrictJson.parser.decodeFromString<GeminiIntentResponseDto>(rawJson)
         } catch (_: Exception) {
@@ -226,19 +226,39 @@ class GeminiIntentInterpreter(
             }
 
             "CALL_WHATSAPP" -> {
-                val target = dto.contactName?.trim()?.takeIf { it.isNotBlank() }
-                    ?: dto.contactQuery?.trim()?.takeIf { it.isNotBlank() }
-                    ?: dto.phoneNumber?.trim()?.takeIf { it.isNotBlank() }
-                    ?: return IntentInterpretationResult.Rejected("Please specify who you would like to call on WhatsApp.")
+                val candidateDigits = dto.phoneNumber?.trim()?.filter { it.isDigit() || it == '+' }
+                val validPhone = if (candidateDigits != null && candidateDigits.length in 3..15) {
+                    dto.phoneNumber?.trim()
+                } else null
+
+                val transcriptHasDigits = userTranscript?.any { it.isDigit() } == true
+                val target = if (transcriptHasDigits && validPhone != null) {
+                    validPhone
+                } else {
+                    dto.contactName?.trim()?.takeIf { it.isNotBlank() }
+                        ?: dto.contactQuery?.trim()?.takeIf { it.isNotBlank() }
+                        ?: validPhone
+                        ?: return IntentInterpretationResult.Rejected("Please specify who you would like to call on WhatsApp.")
+                }
                 val isVideo = rawIntentUpper.contains("VIDEO") || dto.userFacingSummary.contains("video", ignoreCase = true)
                 AssistantAction.PlaceWhatsAppCall(target, isVideo = isVideo)
             }
 
             "CALL_CONTACT" -> {
-                val target = dto.phoneNumber?.trim()?.takeIf { it.isNotBlank() }
-                    ?: dto.contactQuery?.trim()?.takeIf { it.isNotBlank() }
-                    ?: dto.contactName?.trim()?.takeIf { it.isNotBlank() }
-                    ?: return IntentInterpretationResult.Rejected("Please specify who you would like to call.")
+                val candidateDigits = dto.phoneNumber?.trim()?.filter { it.isDigit() || it == '+' }
+                val validPhone = if (candidateDigits != null && candidateDigits.length in 3..15) {
+                    dto.phoneNumber?.trim()
+                } else null
+
+                val transcriptHasDigits = userTranscript?.any { it.isDigit() } == true
+                val target = if (transcriptHasDigits && validPhone != null) {
+                    validPhone
+                } else {
+                    dto.contactName?.trim()?.takeIf { it.isNotBlank() }
+                        ?: dto.contactQuery?.trim()?.takeIf { it.isNotBlank() }
+                        ?: validPhone
+                        ?: return IntentInterpretationResult.Rejected("Please specify who you would like to call.")
+                }
                 AssistantAction.PlaceCall(target)
             }
 

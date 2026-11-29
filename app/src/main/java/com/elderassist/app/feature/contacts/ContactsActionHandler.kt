@@ -8,7 +8,9 @@ import com.elderassist.app.execution.IntentExecutor
 import com.elderassist.app.core.localization.AppLanguage
 import com.elderassist.app.core.localization.AppStrings
 import com.elderassist.app.core.model.ContactCandidate
+import com.elderassist.app.intelligence.ContactMatchResult
 import com.elderassist.app.intelligence.GeminiEntityMatcher
+import com.elderassist.app.intelligence.HeuristicMatcher
 
 class ContactsActionHandler(
     private val contactsRepository: ContactsRepository,
@@ -35,98 +37,107 @@ class ContactsActionHandler(
         confirmationGranted: Boolean = false,
         appLanguage: AppLanguage = AppLanguage.ENGLISH
     ): ActionExecutionResult {
-        val clean = recipient.trim()
-        val digits = clean.filter { it.isDigit() || it == '+' }
+        val rawInput = recipient.trim()
+        val cleanQuery = HeuristicMatcher.cleanContactSpokenQuery(rawInput)
+        val digits = cleanQuery.filter { it.isDigit() || it == '+' }
+        val isNumericOnly = cleanQuery.all { it.isDigit() || it == '+' || it == '-' || it == ' ' || it == '(' || it == ')' }
 
-        // Raw phone number
-        if (digits.length >= 7) {
+        // 1. Phone number length safety guard (stops 20-30 digit hallucinated or corrupt numbers)
+        if (digits.length > 15) {
+            return ActionExecutionResult.Failed("Invalid phone number: too many digits.")
+        }
+
+        // 2. Direct phone number provided by user (e.g. "call 9876543210")
+        if (isNumericOnly && digits.length in 3..15) {
             if (!confirmationGranted) {
                 return ActionExecutionResult.NeedsConfirmation(
-                    title = AppStrings.callConfirmationTitle(clean, appLanguage),
-                    previewMessage = AppStrings.callConfirmationMessage(clean, clean, isWhatsApp = false, appLanguage),
-                    action = AssistantAction.PlaceCall(clean)
+                    title = AppStrings.callConfirmationTitle(cleanQuery, appLanguage),
+                    previewMessage = AppStrings.callConfirmationMessage(cleanQuery, cleanQuery, isWhatsApp = false, appLanguage),
+                    action = AssistantAction.PlaceCall(cleanQuery)
                 )
             }
-            val outcome = intentExecutor.placeCall(clean, directCall = true)
+            val outcome = intentExecutor.placeCall(cleanQuery, directCall = true)
             return if (outcome.launched) {
-                ActionExecutionResult.Executed(AppStrings.callingNotification(clean, appLanguage))
+                ActionExecutionResult.Executed(AppStrings.callingNotification(cleanQuery, appLanguage))
             } else {
                 ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not place call.")
             }
         }
 
-        // Contact name resolution
+        // 3. Contact name resolution using HeuristicMatcher (100% offline, zero-API)
         if (contactsRepository.hasReadPermission()) {
-            val matches = contactsRepository.searchContacts(clean)
-            val exactMatch = matches.firstOrNull {
-                it.displayName.trim().equals(clean, ignoreCase = true) ||
-                it.displayName.trim().equals("my $clean", ignoreCase = true)
-            }
+            val allContacts = contactsRepository.getAllContacts(limit = 250)
+            if (allContacts.isNotEmpty()) {
+                val matchResult = HeuristicMatcher.matchContact(cleanQuery, allContacts)
 
-            var resolvedTarget: ContactCandidate? = exactMatch
+                when (matchResult) {
+                    is ContactMatchResult.SingleMatch -> {
+                        val target = matchResult.candidate
+                        val phone = target.rawPhoneNumber ?: contactsRepository.fetchRawPhoneNumber(target.contactId)
+                        if (phone.isNullOrBlank()) {
+                            return ActionExecutionResult.Failed("No phone number saved for ${target.displayName}.")
+                        }
+                        if (!confirmationGranted) {
+                            return ActionExecutionResult.NeedsConfirmation(
+                                title = AppStrings.callConfirmationTitle(target.displayName, appLanguage),
+                                previewMessage = AppStrings.callConfirmationMessage(target.displayName, phone, isWhatsApp = false, appLanguage),
+                                action = AssistantAction.PlaceCall(phone)
+                            )
+                        }
+                        val outcome = intentExecutor.placeCall(phone, directCall = true)
+                        return if (outcome.launched) {
+                            ActionExecutionResult.Executed(AppStrings.callingNotification(target.displayName, appLanguage))
+                        } else {
+                            ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not place call.")
+                        }
+                    }
 
-            if (resolvedTarget == null && matches.size == 1) {
-                resolvedTarget = matches.first()
-            }
+                    is ContactMatchResult.MultipleMatches -> {
+                        return ActionExecutionResult.NeedsContactSelection(
+                            query = cleanQuery,
+                            candidates = matchResult.candidates,
+                            pendingAction = AssistantAction.PlaceCall(cleanQuery)
+                        )
+                    }
 
-            // If still no unambiguous match, query contacts and invoke Gemini AI String Matcher
-            if (resolvedTarget == null) {
-                val allContacts = contactsRepository.getAllContacts(limit = 100)
-                if (allContacts.isNotEmpty()) {
-                    val candidateNames = allContacts.map { it.displayName }
-                    val matchedName = geminiEntityMatcher?.matchContact(clean, candidateNames, appLanguage)
-                    if (matchedName != null) {
-                        resolvedTarget = allContacts.firstOrNull { it.displayName.equals(matchedName, ignoreCase = true) }
+                    ContactMatchResult.NoMatch -> {
+                        // If offline heuristic found no match, optionally check Gemini AI if configured
+                        var aiResolved: ContactCandidate? = null
+                        if (geminiEntityMatcher != null) {
+                            val candidateNames = allContacts.map { it.displayName }
+                            val aiMatchedName = geminiEntityMatcher.matchContact(cleanQuery, candidateNames, appLanguage)
+                            if (aiMatchedName != null) {
+                                aiResolved = allContacts.firstOrNull { it.displayName.equals(aiMatchedName, ignoreCase = true) }
+                            }
+                        }
+
+                        if (aiResolved != null) {
+                            val phone = aiResolved.rawPhoneNumber ?: contactsRepository.fetchRawPhoneNumber(aiResolved.contactId)
+                            if (phone.isNullOrBlank()) {
+                                return ActionExecutionResult.Failed("No phone number saved for ${aiResolved.displayName}.")
+                            }
+                            if (!confirmationGranted) {
+                                return ActionExecutionResult.NeedsConfirmation(
+                                    title = AppStrings.callConfirmationTitle(aiResolved.displayName, appLanguage),
+                                    previewMessage = AppStrings.callConfirmationMessage(aiResolved.displayName, phone, isWhatsApp = false, appLanguage),
+                                    action = AssistantAction.PlaceCall(phone)
+                                )
+                            }
+                            val outcome = intentExecutor.placeCall(phone, directCall = true)
+                            return if (outcome.launched) {
+                                ActionExecutionResult.Executed(AppStrings.callingNotification(aiResolved.displayName, appLanguage))
+                            } else {
+                                ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not place call.")
+                            }
+                        }
+
+                        return ActionExecutionResult.Failed("Could not find \"$cleanQuery\" in your contacts.")
                     }
                 }
             }
-
-            if (resolvedTarget != null) {
-                val phone = resolvedTarget.rawPhoneNumber ?: resolvedTarget.phoneHint ?: resolvedTarget.displayName
-                if (!confirmationGranted) {
-                    return ActionExecutionResult.NeedsConfirmation(
-                        title = AppStrings.callConfirmationTitle(resolvedTarget.displayName, appLanguage),
-                        previewMessage = AppStrings.callConfirmationMessage(resolvedTarget.displayName, phone, isWhatsApp = false, appLanguage),
-                        action = AssistantAction.PlaceCall(phone)
-                    )
-                }
-                val outcome = intentExecutor.placeCall(phone, directCall = true)
-                return if (outcome.launched) {
-                    ActionExecutionResult.Executed(AppStrings.callingNotification(resolvedTarget.displayName, appLanguage))
-                } else {
-                    ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not place call.")
-                }
-            } else if (matches.size > 1) {
-                val sorted = matches.sortedByDescending {
-                    when {
-                        it.displayName.trim().equals(clean, ignoreCase = true) -> 3
-                        it.displayName.trim().equals("my $clean", ignoreCase = true) -> 2
-                        it.displayName.trim().startsWith(clean, ignoreCase = true) -> 1
-                        else -> 0
-                    }
-                }
-                return ActionExecutionResult.NeedsContactSelection(
-                    query = clean,
-                    candidates = sorted,
-                    pendingAction = AssistantAction.PlaceCall(clean)
-                )
-            }
         }
 
-        // Fallback if not found in address book
-        if (!confirmationGranted) {
-            return ActionExecutionResult.NeedsConfirmation(
-                title = AppStrings.callConfirmationTitle(clean, appLanguage),
-                previewMessage = AppStrings.callConfirmationMessage(clean, clean, isWhatsApp = false, appLanguage),
-                action = AssistantAction.PlaceCall(clean)
-            )
-        }
-        val outcome = intentExecutor.placeCall(clean, directCall = true)
-        return if (outcome.launched) {
-            ActionExecutionResult.Executed(AppStrings.callingNotification(clean, appLanguage))
-        } else {
-            ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not open phone dialer.")
-        }
+        return ActionExecutionResult.Failed("Could not find \"$cleanQuery\" in your contacts.")
     }
 
     fun callWhatsAppContact(
@@ -135,96 +146,108 @@ class ContactsActionHandler(
         confirmationGranted: Boolean = false,
         appLanguage: AppLanguage = AppLanguage.ENGLISH
     ): ActionExecutionResult {
-        val clean = recipient.trim()
-        val digits = clean.filter { it.isDigit() || it == '+' }
+        val rawInput = recipient.trim()
+        val cleanQuery = HeuristicMatcher.cleanContactSpokenQuery(rawInput)
+        val digits = cleanQuery.filter { it.isDigit() || it == '+' }
+        val isNumericOnly = cleanQuery.all { it.isDigit() || it == '+' || it == '-' || it == ' ' || it == '(' || it == ')' }
         val callType = if (isVideo) "WhatsApp video call" else "WhatsApp call"
 
-        if (digits.length >= 7) {
+        // 1. Phone number length safety guard
+        if (digits.length > 15) {
+            return ActionExecutionResult.Failed("Invalid phone number: too many digits.")
+        }
+
+        // 2. Direct phone number
+        if (isNumericOnly && digits.length in 3..15) {
             if (!confirmationGranted) {
                 return ActionExecutionResult.NeedsConfirmation(
-                    title = AppStrings.whatsAppCallConfirmationTitle(clean, isVideo, appLanguage),
-                    previewMessage = AppStrings.whatsAppCallConfirmationMessage(clean, clean, isVideo, appLanguage),
-                    action = AssistantAction.PlaceWhatsAppCall(clean, isVideo = isVideo)
+                    title = AppStrings.whatsAppCallConfirmationTitle(cleanQuery, isVideo, appLanguage),
+                    previewMessage = AppStrings.whatsAppCallConfirmationMessage(cleanQuery, cleanQuery, isVideo, appLanguage),
+                    action = AssistantAction.PlaceWhatsAppCall(cleanQuery, isVideo = isVideo)
                 )
             }
-            val outcome = intentExecutor.placeWhatsAppCall(clean, isVideo = isVideo)
+            val outcome = intentExecutor.placeWhatsAppCall(cleanQuery, isVideo = isVideo)
             return if (outcome.launched) {
-                ActionExecutionResult.Executed(AppStrings.whatsAppCallingNotification(clean, isVideo, appLanguage))
+                ActionExecutionResult.Executed(AppStrings.whatsAppCallingNotification(cleanQuery, isVideo, appLanguage))
             } else {
                 ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not start $callType.")
             }
         }
 
+        // 3. Contact name resolution using HeuristicMatcher
         if (contactsRepository.hasReadPermission()) {
-            val matches = contactsRepository.searchContacts(clean)
-            val exactMatch = matches.firstOrNull {
-                it.displayName.trim().equals(clean, ignoreCase = true) ||
-                it.displayName.trim().equals("my $clean", ignoreCase = true)
-            }
+            val allContacts = contactsRepository.getAllContacts(limit = 250)
+            if (allContacts.isNotEmpty()) {
+                val matchResult = HeuristicMatcher.matchContact(cleanQuery, allContacts)
 
-            var resolvedTarget: ContactCandidate? = exactMatch
+                when (matchResult) {
+                    is ContactMatchResult.SingleMatch -> {
+                        val target = matchResult.candidate
+                        val phone = target.rawPhoneNumber ?: contactsRepository.fetchRawPhoneNumber(target.contactId)
+                        if (phone.isNullOrBlank()) {
+                            return ActionExecutionResult.Failed("No phone number saved for ${target.displayName}.")
+                        }
+                        if (!confirmationGranted) {
+                            return ActionExecutionResult.NeedsConfirmation(
+                                title = AppStrings.whatsAppCallConfirmationTitle(target.displayName, isVideo, appLanguage),
+                                previewMessage = AppStrings.whatsAppCallConfirmationMessage(target.displayName, phone, isVideo, appLanguage),
+                                action = AssistantAction.PlaceWhatsAppCall(phone, isVideo = isVideo)
+                            )
+                        }
+                        val outcome = intentExecutor.placeWhatsAppCall(phone, isVideo = isVideo, contactId = target.contactId)
+                        return if (outcome.launched) {
+                            ActionExecutionResult.Executed(AppStrings.whatsAppCallingNotification(target.displayName, isVideo, appLanguage))
+                        } else {
+                            ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not start $callType.")
+                        }
+                    }
 
-            if (resolvedTarget == null && matches.size == 1) {
-                resolvedTarget = matches.first()
-            }
+                    is ContactMatchResult.MultipleMatches -> {
+                        return ActionExecutionResult.NeedsContactSelection(
+                            query = cleanQuery,
+                            candidates = matchResult.candidates,
+                            pendingAction = AssistantAction.PlaceWhatsAppCall(cleanQuery, isVideo = isVideo)
+                        )
+                    }
 
-            // If not found, use Gemini AI String Matcher
-            if (resolvedTarget == null) {
-                val allContacts = contactsRepository.getAllContacts(limit = 100)
-                if (allContacts.isNotEmpty()) {
-                    val candidateNames = allContacts.map { it.displayName }
-                    val matchedName = geminiEntityMatcher?.matchContact(clean, candidateNames, appLanguage)
-                    if (matchedName != null) {
-                        resolvedTarget = allContacts.firstOrNull { it.displayName.equals(matchedName, ignoreCase = true) }
+                    ContactMatchResult.NoMatch -> {
+                        var aiResolved: ContactCandidate? = null
+                        if (geminiEntityMatcher != null) {
+                            val candidateNames = allContacts.map { it.displayName }
+                            val aiMatchedName = geminiEntityMatcher.matchContact(cleanQuery, candidateNames, appLanguage)
+                            if (aiMatchedName != null) {
+                                aiResolved = allContacts.firstOrNull { it.displayName.equals(aiMatchedName, ignoreCase = true) }
+                            }
+                        }
+
+                        if (aiResolved != null) {
+                            val phone = aiResolved.rawPhoneNumber ?: contactsRepository.fetchRawPhoneNumber(aiResolved.contactId)
+                            if (phone.isNullOrBlank()) {
+                                return ActionExecutionResult.Failed("No phone number saved for ${aiResolved.displayName}.")
+                            }
+                            if (!confirmationGranted) {
+                                return ActionExecutionResult.NeedsConfirmation(
+                                    title = AppStrings.whatsAppCallConfirmationTitle(aiResolved.displayName, isVideo, appLanguage),
+                                    previewMessage = AppStrings.whatsAppCallConfirmationMessage(aiResolved.displayName, phone, isVideo, appLanguage),
+                                    action = AssistantAction.PlaceWhatsAppCall(phone, isVideo = isVideo)
+                                )
+                            }
+                            val outcome = intentExecutor.placeWhatsAppCall(phone, isVideo = isVideo, contactId = aiResolved.contactId)
+                            return if (outcome.launched) {
+                                ActionExecutionResult.Executed(AppStrings.whatsAppCallingNotification(aiResolved.displayName, isVideo, appLanguage))
+                            } else {
+                                ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not start $callType.")
+                            }
+                        }
+
+                        return ActionExecutionResult.Failed("Could not find \"$cleanQuery\" in your contacts.")
                     }
                 }
             }
-
-            if (resolvedTarget != null) {
-                val phone = resolvedTarget.rawPhoneNumber ?: resolvedTarget.phoneHint ?: resolvedTarget.displayName
-                if (!confirmationGranted) {
-                    return ActionExecutionResult.NeedsConfirmation(
-                        title = AppStrings.whatsAppCallConfirmationTitle(resolvedTarget.displayName, isVideo, appLanguage),
-                        previewMessage = AppStrings.whatsAppCallConfirmationMessage(resolvedTarget.displayName, phone, isVideo, appLanguage),
-                        action = AssistantAction.PlaceWhatsAppCall(phone, isVideo = isVideo)
-                    )
-                }
-                val outcome = intentExecutor.placeWhatsAppCall(phone, isVideo = isVideo, contactId = resolvedTarget.contactId)
-                return if (outcome.launched) {
-                    ActionExecutionResult.Executed(AppStrings.whatsAppCallingNotification(resolvedTarget.displayName, isVideo, appLanguage))
-                } else {
-                    ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not start $callType.")
-                }
-            } else if (matches.size > 1) {
-                val sorted = matches.sortedByDescending {
-                    when {
-                        it.displayName.trim().equals(clean, ignoreCase = true) -> 3
-                        it.displayName.trim().equals("my $clean", ignoreCase = true) -> 2
-                        it.displayName.trim().startsWith(clean, ignoreCase = true) -> 1
-                        else -> 0
-                    }
-                }
-                return ActionExecutionResult.NeedsContactSelection(
-                    query = clean,
-                    candidates = sorted,
-                    pendingAction = AssistantAction.PlaceWhatsAppCall(clean, isVideo = isVideo)
-                )
-            }
         }
 
-        if (!confirmationGranted) {
-            return ActionExecutionResult.NeedsConfirmation(
-                title = AppStrings.whatsAppCallConfirmationTitle(clean, isVideo, appLanguage),
-                previewMessage = AppStrings.whatsAppCallConfirmationMessage(clean, clean, isVideo, appLanguage),
-                action = AssistantAction.PlaceWhatsAppCall(clean, isVideo = isVideo)
-            )
-        }
-        val outcome = intentExecutor.placeWhatsAppCall(clean, isVideo = isVideo)
-        return if (outcome.launched) {
-            ActionExecutionResult.Executed(AppStrings.whatsAppCallingNotification(clean, isVideo, appLanguage))
-        } else {
-            ActionExecutionResult.Failed(outcome.errorMessage ?: "Could not start $callType.")
-        }
+        return ActionExecutionResult.Failed("Could not find \"$cleanQuery\" in your contacts.")
+    }
     }
 
     fun searchContact(query: String): ActionExecutionResult {

@@ -7,6 +7,7 @@ import android.provider.ContactsContract
 import android.provider.Settings
 import com.elderassist.app.core.model.SettingDestination
 import com.elderassist.app.intelligence.GeminiEntityMatcher
+import com.elderassist.app.intelligence.HeuristicMatcher
 
 data class IntentLaunchOutcome(
     val launched: Boolean,
@@ -294,32 +295,16 @@ class IntentExecutor(
             return openSetting(SettingDestination.GENERAL_SETTINGS)
         }
 
-        // 10. Search all installed applications by display label or package
+        // 10. Search all installed applications using HeuristicMatcher
         try {
             val pm = context.packageManager
             val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
             val activities = pm.queryIntentActivities(launcherIntent, 0)
-
-            val exactMatch = activities.firstOrNull {
-                it.loadLabel(pm).toString().trim().equals(normalized, ignoreCase = true)
-            }
-            val partialMatch = exactMatch ?: activities.firstOrNull {
-                val label = it.loadLabel(pm).toString().trim().lowercase()
-                label.contains(normalized) || normalized.contains(label) ||
-                    it.activityInfo.packageName.lowercase().contains(normalized)
-            }
-
-            if (partialMatch != null) {
-                val launchIntent = pm.getLaunchIntentForPackage(partialMatch.activityInfo.packageName)
-                if (launchIntent != null) {
-                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    return launchIntent(launchIntent, "Could not launch ${partialMatch.loadLabel(pm)}.")
-                }
-            }
-
-            // 11. Gemini AI Character & Phonetic String Matching across all installed applications
             val allLabels = activities.map { it.loadLabel(pm).toString().trim() }.distinct()
-            val matchedLabel = geminiEntityMatcher?.matchApp(appName, allLabels)
+
+            val matchedLabel = HeuristicMatcher.matchApp(appName, allLabels)
+                ?: geminiEntityMatcher?.matchApp(appName, allLabels)
+
             if (matchedLabel != null) {
                 val matchedActivity = activities.firstOrNull {
                     it.loadLabel(pm).toString().trim().equals(matchedLabel, ignoreCase = true)
@@ -345,11 +330,19 @@ class IntentExecutor(
     fun placeCall(recipientNumberOrQuery: String, directCall: Boolean = true): IntentLaunchOutcome {
         val clean = recipientNumberOrQuery.trim()
         val digits = clean.filter { it.isDigit() || it == '+' }
-        val uri = if (digits.length >= 3) {
-            android.net.Uri.parse("tel:$digits")
-        } else {
-            android.net.Uri.parse("tel:${android.net.Uri.encode(clean)}")
+        if (digits.length > 15) {
+            return IntentLaunchOutcome(
+                launched = false,
+                errorMessage = "Invalid phone number: too many digits."
+            )
         }
+        if (digits.length < 3) {
+            return IntentLaunchOutcome(
+                launched = false,
+                errorMessage = "Invalid phone number."
+            )
+        }
+        val uri = android.net.Uri.parse("tel:$digits")
 
         // 1. Try direct call if CALL_PHONE permission is granted
         if (directCall && context.checkSelfPermission(android.Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -424,7 +417,7 @@ class IntentExecutor(
         }
 
         // 2. Fallback: launch WhatsApp chat/call via URL scheme
-        if (digits.length >= 7) {
+        if (digits.length in 7..15) {
             val phoneDigits = digits.removePrefix("+")
             try {
                 val waUri = android.net.Uri.parse("https://api.whatsapp.com/send?phone=$phoneDigits")

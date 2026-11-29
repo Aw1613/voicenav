@@ -406,21 +406,41 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 summary = "Preparing to rename ${candidate.displayName}."
             )
         } else if (choice.pendingAction is AssistantAction.PlaceCall) {
-            val phone = candidate.rawPhoneNumber ?: candidate.phoneHint ?: candidate.displayName
+            val phone = candidate.rawPhoneNumber ?: container.contactsRepository.fetchRawPhoneNumber(candidate.contactId)
+            if (phone.isNullOrBlank()) {
+                setFeedback(
+                    status = TaskStatus.FAILED,
+                    assistantState = AssistantUiState.Failure("No phone number found for ${candidate.displayName}."),
+                    headline = "No phone number found for ${candidate.displayName}.",
+                    important = true
+                )
+                return
+            }
             val callAction = AssistantAction.PlaceCall(phone)
             executeDirectAction(
                 action = callAction,
                 source = ActionSource.DETERMINISTIC,
-                summary = "Calling ${candidate.displayName}."
+                summary = "Calling ${candidate.displayName}.",
+                confirmationGranted = true
             )
         } else if (choice.pendingAction is AssistantAction.PlaceWhatsAppCall) {
             val isVideo = (choice.pendingAction as AssistantAction.PlaceWhatsAppCall).isVideo
-            val phone = candidate.rawPhoneNumber ?: candidate.phoneHint ?: candidate.displayName
+            val phone = candidate.rawPhoneNumber ?: container.contactsRepository.fetchRawPhoneNumber(candidate.contactId)
+            if (phone.isNullOrBlank()) {
+                setFeedback(
+                    status = TaskStatus.FAILED,
+                    assistantState = AssistantUiState.Failure("No phone number found for ${candidate.displayName}."),
+                    headline = "No phone number found for ${candidate.displayName}.",
+                    important = true
+                )
+                return
+            }
             val waAction = AssistantAction.PlaceWhatsAppCall(phone, isVideo = isVideo)
             executeDirectAction(
                 action = waAction,
                 source = ActionSource.DETERMINISTIC,
-                summary = "Starting WhatsApp call with ${candidate.displayName}."
+                summary = "Starting WhatsApp call with ${candidate.displayName}.",
+                confirmationGranted = true
             )
         } else {
             val phoneDetail = candidate.phoneHint?.let { " (phone $it)" }.orEmpty()

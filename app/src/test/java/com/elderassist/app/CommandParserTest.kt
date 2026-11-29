@@ -179,4 +179,16 @@ class CommandParserTest {
         val openApp = (parser.parse("youtube ughada") as ParseOutcome.Matched).action
         assertEquals(AssistantAction.OpenNamedApp("youtube"), openApp)
     }
+
+    @Test
+    fun `speech recognition prefixes like is call parse correctly`() {
+        val callMunil = (parser.parse("is call MUNIL Gautam") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.PlaceCall("MUNIL Gautam"), callMunil)
+
+        val callMonil = (parser.parse("it's call Monil Gautam") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.PlaceCall("Monil Gautam"), callMonil)
+
+        val justCall = (parser.parse("just call Bhaskar") as ParseOutcome.Matched).action
+        assertEquals(AssistantAction.PlaceCall("Bhaskar"), justCall)
+    }
 }

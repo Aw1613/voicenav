@@ -29,7 +29,7 @@ class GeminiEntityMatcher(
         candidateNames: List<String>,
         language: AppLanguage = AppLanguage.ENGLISH
     ): String? {
-        val cleanSpoken = spokenName.trim()
+        val cleanSpoken = HeuristicMatcher.cleanContactSpokenQuery(spokenName)
         if (cleanSpoken.isBlank() || candidateNames.isEmpty()) return null
 
         // 1. Direct case-insensitive or trimmed match
@@ -42,7 +42,22 @@ class GeminiEntityMatcher(
             candidateClean == spokenClean || candidateClean == "my $spokenClean" || spokenClean == "my $candidateClean"
         }?.let { return it }
 
-        // 3. Gemini Character & Phonetic String Matching
+        // 3. Offline Heuristic & Phonetic Matcher
+        val dummyCandidates = candidateNames.mapIndexed { idx, name ->
+            com.elderassist.app.core.model.ContactCandidate(
+                contactId = idx.toLong(),
+                lookupKey = idx.toString(),
+                displayName = name
+            )
+        }
+        val heuristicResult = HeuristicMatcher.matchContact(cleanSpoken, dummyCandidates)
+        when (heuristicResult) {
+            is ContactMatchResult.SingleMatch -> return heuristicResult.candidate.displayName
+            is ContactMatchResult.MultipleMatches -> return heuristicResult.candidates.first().displayName
+            ContactMatchResult.NoMatch -> {}
+        }
+
+        // 4. Gemini Character & Phonetic String Matching if configured
         if (geminiClient.isConfigured()) {
             val aiMatched = try {
                 runBlocking(Dispatchers.IO) {
@@ -60,8 +75,7 @@ class GeminiEntityMatcher(
             }
         }
 
-        // 4. Offline Fallback: Character string Levenshtein & phonetic similarity
-        return fallbackStringMatch(cleanSpoken, candidateNames)
+        return null
     }
 
     /**
@@ -76,10 +90,11 @@ class GeminiEntityMatcher(
         val cleanSpoken = spokenAppName.trim()
         if (cleanSpoken.isBlank() || installedAppLabels.isEmpty()) return null
 
-        // 1. Direct case-insensitive match
-        installedAppLabels.firstOrNull { it.trim().equals(cleanSpoken, ignoreCase = true) }?.let { return it }
+        // 1. Direct heuristic matcher (100% offline, zero-API)
+        val heuristicMatch = HeuristicMatcher.matchApp(cleanSpoken, installedAppLabels)
+        if (heuristicMatch != null) return heuristicMatch
 
-        // 2. Gemini String Matching
+        // 2. Gemini String Matching if configured
         if (geminiClient.isConfigured()) {
             val aiMatched = try {
                 runBlocking(Dispatchers.IO) {
@@ -97,8 +112,7 @@ class GeminiEntityMatcher(
             }
         }
 
-        // 3. Offline Fallback: Levenshtein character similarity
-        return fallbackStringMatch(cleanSpoken, installedAppLabels)
+        return null
     }
 
     private suspend fun queryGeminiForContact(
@@ -187,57 +201,21 @@ class GeminiEntityMatcher(
     }
 
     /**
-     * Fast offline character-level similarity and Levenshtein metric.
+     * Fast offline character-level similarity and heuristic metric.
      */
     fun fallbackStringMatch(query: String, candidates: List<String>): String? {
-        val cleanQuery = query.lowercase(Locale.ROOT).replace("\\s+".toRegex(), "")
-        if (cleanQuery.isEmpty()) return null
-
-        var bestCandidate: String? = null
-        var bestScore = 0.0
-
-        for (candidate in candidates) {
-            val cleanCandidate = candidate.lowercase(Locale.ROOT).replace("\\s+".toRegex(), "")
-            if (cleanCandidate.isEmpty()) continue
-
-            if (cleanCandidate == cleanQuery) return candidate
-
-            if (cleanCandidate.contains(cleanQuery) || cleanQuery.contains(cleanCandidate)) {
-                val score = 0.82 + (minOf(cleanQuery.length, cleanCandidate.length).toDouble() / maxOf(cleanQuery.length, cleanCandidate.length).toDouble() * 0.17)
-                if (score > bestScore) {
-                    bestScore = score
-                    bestCandidate = candidate
-                }
-                continue
-            }
-
-            val dist = levenshteinDistance(cleanQuery, cleanCandidate)
-            val maxLen = maxOf(cleanQuery.length, cleanCandidate.length)
-            if (maxLen > 0) {
-                val similarity = 1.0 - (dist.toDouble() / maxLen.toDouble())
-                if (similarity >= 0.52 && similarity > bestScore) {
-                    bestScore = similarity
-                    bestCandidate = candidate
-                }
-            }
+        val dummyCandidates = candidates.mapIndexed { idx, name ->
+            com.elderassist.app.core.model.ContactCandidate(
+                contactId = idx.toLong(),
+                lookupKey = idx.toString(),
+                displayName = name
+            )
         }
-        return bestCandidate
-    }
-
-    private fun levenshteinDistance(s1: String, s2: String): Int {
-        val dp = Array(s1.length + 1) { IntArray(s2.length + 1) }
-        for (i in 0..s1.length) dp[i][0] = i
-        for (j in 0..s2.length) dp[0][j] = j
-        for (i in 1..s1.length) {
-            for (j in 1..s2.length) {
-                val cost = if (s1[i - 1] == s2[j - 1]) 0 else 1
-                dp[i][j] = minOf(
-                    dp[i - 1][j] + 1,
-                    dp[i][j - 1] + 1,
-                    dp[i - 1][j - 1] + cost
-                )
-            }
+        val match = HeuristicMatcher.matchContact(query, dummyCandidates)
+        return when (match) {
+            is ContactMatchResult.SingleMatch -> match.candidate.displayName
+            is ContactMatchResult.MultipleMatches -> match.candidates.first().displayName
+            ContactMatchResult.NoMatch -> null
         }
-        return dp[s1.length][s2.length]
     }
 }

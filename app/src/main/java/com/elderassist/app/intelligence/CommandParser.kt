@@ -366,10 +366,11 @@ class CommandParser {
 
         // WhatsApp Call / Video Call in English/Verb first: "whatsapp call Mom", "whatsapp video call Mom", "video call Rahul"
         val waCallMatch = Regex(
-            """^(?:please |can you |could you |kripya )?(?:whatsapp (?:video )?call|video call on whatsapp|call on whatsapp|video call|व्हॉट्सॲप कॉल|व्हाट्सएप कॉल|व्हिडिओ कॉल|वीडियो कॉल)(?: to| ko| la| को| ला)? ([a-zA-Z0-9\u0900-\u097F+\s\-]{2,40})$"""
+            """^(?:is |it's |its |to |just |please |can you |could you |kripya )?(?:whatsapp (?:video )?call|video call on whatsapp|call on whatsapp|video call|व्हॉट्सॲप कॉल|व्हाट्सएप कॉल|व्हिडिओ कॉल|वीडियो कॉल)(?: to| ko| la| को| ला)? ([a-zA-Z0-9\u0900-\u097F+\s\-]{2,50})$"""
         ).find(text)
         if (waCallMatch != null) {
-            val target = waCallMatch.groupValues[1].trim()
+            val rawTarget = waCallMatch.groupValues[1].trim()
+            val target = HeuristicMatcher.cleanContactSpokenQuery(rawTarget)
             val isVideo = text.contains("video") || text.contains("व्हिडिओ") || text.contains("वीडियो")
             val callType = if (isVideo) "WhatsApp video call" else "WhatsApp call"
             if (target.isNotEmpty() && !isSettingKeyword(target.lowercase())) {
@@ -382,10 +383,11 @@ class CommandParser {
 
         // Direct Call in Hindi/Marathi (Subject first: "bhaskar ko call karo" / "bhaskar la call kara" / "bhaskar ko phone lagao" / "bhaskar la phone lava")
         val callSubjectFirstMatch = Regex(
-            """^(?:kripya |jara |please |can you )?([a-zA-Z0-9\u0900-\u097F+\s\-]{2,40}?)(?: ko| la| को| ला) (?:call|phone|कॉल|फोन)(?: karo| kara| lagao| lava| करो| करा| लगाओ| लावा)?$"""
+            """^(?:kripya |jara |please |can you )?([a-zA-Z0-9\u0900-\u097F+\s\-]{2,50}?)(?: ko| la| को| ला) (?:call|phone|कॉल|फोन)(?: karo| kara| lagao| lava| करो| करा| लगाओ| लावा)?$"""
         ).find(text)
         if (callSubjectFirstMatch != null) {
-            val target = callSubjectFirstMatch.groupValues[1].trim()
+            val rawTarget = callSubjectFirstMatch.groupValues[1].trim()
+            val target = HeuristicMatcher.cleanContactSpokenQuery(rawTarget)
             if (target.isNotEmpty() && !isSettingKeyword(target.lowercase())) {
                 return ParseOutcome.Matched(
                     action = AssistantAction.PlaceCall(target),
@@ -394,12 +396,13 @@ class CommandParser {
             }
         }
 
-        // Direct Call in English/Verb first: "call Rahul", "call Mom", "call 9876543210", "make a call to John", "कॉल करो राहुल"
+        // Direct Call in English/Verb first: "call Rahul", "call Mom", "call 9876543210", "make a call to John", "कॉल करो राहुल", "is call Monil"
         val callMatch = Regex(
-            """^(?:please |can you |could you |kripya )?(?:call|phone|dial|make a call to|कॉल करो|कॉल करा|फोन करो|फोन लावा) ([a-zA-Z0-9\u0900-\u097F+\s\-]{2,40})$"""
+            """^(?:is |it's |its |to |just |please |can you |could you |kripya )?(?:call|phone|dial|make a call to|कॉल करो|कॉल करा|फोन करो|फोन लावा)(?: to| ko| la| को| ला)? ([a-zA-Z0-9\u0900-\u097F+\s\-]{2,50})$"""
         ).find(text)
         if (callMatch != null) {
-            val target = callMatch.groupValues[1].trim()
+            val rawTarget = callMatch.groupValues[1].trim()
+            val target = HeuristicMatcher.cleanContactSpokenQuery(rawTarget)
             if (target.isNotEmpty() && !isSettingKeyword(target.lowercase())) {
                 return ParseOutcome.Matched(
                     action = AssistantAction.PlaceCall(target),
