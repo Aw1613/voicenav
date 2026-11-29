@@ -65,11 +65,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -84,7 +81,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -93,14 +89,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import com.elderassist.app.core.localization.AppLanguage
 import com.elderassist.app.core.localization.AppStrings
 import com.elderassist.app.core.model.ClarificationOption
@@ -158,29 +152,28 @@ fun HomeScreen(
 
     // Determine if dynamic message card should be visible
     val hasActiveContent = state.isListening ||
+        state.isBusy ||
         state.transcript.isNotBlank() ||
         state.statusDetail != null ||
-        state.lastAssistantReply != null ||
-        state.lastError != null ||
+        state.status == TaskStatus.FAILED ||
         state.pendingContactChoice != null ||
-        state.pendingClarification != null ||
-        state.status == TaskStatus.RUNNING
+        state.pendingClarification != null
 
     val showDynamicCard = !cardDismissedManually && hasActiveContent
 
     // Persistence: Keep the card visible for > 30 seconds (35 seconds) after speaking/actions finish
     LaunchedEffect(
         state.isListening,
+        state.isBusy,
         state.transcript,
         state.statusDetail,
-        state.lastAssistantReply,
-        state.lastError,
+        state.status,
         state.pendingContactChoice,
         state.pendingClarification
     ) {
-        if (state.isListening || state.pendingContactChoice != null || state.pendingClarification != null) {
+        if (state.isListening || state.isBusy || state.pendingContactChoice != null || state.pendingClarification != null) {
             cardDismissedManually = false
-        } else if (state.transcript.isNotBlank() || state.statusDetail != null || state.lastAssistantReply != null || state.lastError != null) {
+        } else if (state.transcript.isNotBlank() || state.statusDetail != null || state.status == TaskStatus.FAILED) {
             cardDismissedManually = false
             // Keep card visible for 35 seconds before auto-dismissing
             delay(35_000L)
@@ -379,12 +372,12 @@ fun HomeScreen(
         }
     }
 
-    // Add Contact Dialog
+    // Add Contact Dialog (uses the definition in ContactsScreen.kt)
     if (showCreateContactDialog) {
         AddContactDialog(
             currentLanguage = currentLanguage,
             onDismiss = { showCreateContactDialog = false },
-            onSubmit = { name, phone ->
+            onSubmit = { name: String, phone: String ->
                 showCreateContactDialog = false
                 onProposeCreateContact(name, phone)
             }
@@ -563,7 +556,7 @@ private fun DynamicMessageBox(
             }
 
             // Error display
-            if (state.lastError != null || state.status == TaskStatus.FAILED) {
+            if (state.status == TaskStatus.FAILED) {
                 Row(
                     verticalAlignment = Alignment.Top,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -577,7 +570,7 @@ private fun DynamicMessageBox(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = state.lastError ?: "An unexpected issue occurred.",
+                            text = state.statusDetail ?: state.statusHeadline,
                             color = Color(0xFFFFDAD6),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium
@@ -605,93 +598,12 @@ private fun DynamicMessageBox(
 
             // Multiple Contact Selection (disambiguation when confusion is present)
             state.pendingContactChoice?.let { choice ->
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = AppStrings.multipleContactsFound(choice.candidates.size, choice.query, currentLanguage),
-                        color = Color.White,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Tap a contact below to call or message directly:",
-                        color = Color.White.copy(alpha = 0.70f),
-                        fontSize = 13.sp
-                    )
-
-                    choice.candidates.forEach { candidate ->
-                        val initials = candidate.displayName
-                            .split(" ")
-                            .filter { it.isNotBlank() }
-                            .take(2)
-                            .joinToString("") { it.first().uppercase() }
-                            .ifEmpty { "?" }
-
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = Color(0xFF1E1E1E),
-                            border = BorderStroke(1.dp, Color(0xFF383838)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .clickable { onSelectContact(candidate) }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(0xFF005BB2)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = initials,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White
-                                    )
-                                }
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = candidate.displayName,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color.White
-                                    )
-                                    candidate.phoneHint?.let { hint ->
-                                        Text(
-                                            text = AppStrings.phoneHintLabel(hint, currentLanguage),
-                                            fontSize = 13.sp,
-                                            color = Color.White.copy(alpha = 0.65f)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    OutlinedButton(
-                        onClick = onDismissContactChoice,
-                        shape = CircleShape,
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.4f)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(44.dp)
-                    ) {
-                        Text(
-                            text = AppStrings.cancel(currentLanguage),
-                            color = Color.White,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
+                HomeContactChoiceCard(
+                    choice = choice,
+                    onSelect = onSelectContact,
+                    onDismiss = onDismissContactChoice,
+                    currentLanguage = currentLanguage
+                )
             }
 
             // Clarification Options
@@ -724,6 +636,112 @@ private fun DynamicMessageBox(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Multiple Contact Choice card used in both HomeScreen and ContactsScreen.
+ */
+@Composable
+fun HomeContactChoiceCard(
+    choice: PendingContactChoice,
+    onSelect: (ContactCandidate) -> Unit,
+    onDismiss: () -> Unit,
+    currentLanguage: AppLanguage = AppLanguage.ENGLISH
+) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = Color(0xFF1E1E1E),
+        border = BorderStroke(1.dp, Color(0xFF383838)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = AppStrings.multipleContactsFound(choice.candidates.size, choice.query, currentLanguage),
+                color = Color.White,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Tap a contact below to call or message directly:",
+                color = Color.White.copy(alpha = 0.70f),
+                fontSize = 13.sp
+            )
+
+            choice.candidates.forEach { candidate ->
+                val initials = candidate.displayName
+                    .split(" ")
+                    .filter { it.isNotBlank() }
+                    .take(2)
+                    .joinToString("") { it.first().uppercase() }
+                    .ifEmpty { "?" }
+
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color(0xFF2A2A2A),
+                    border = BorderStroke(1.dp, Color(0xFF444444)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable { onSelect(candidate) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF005BB2)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = initials,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = candidate.displayName,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
+                            )
+                            candidate.phoneHint?.let { hint ->
+                                Text(
+                                    text = AppStrings.phoneHintLabel(hint, currentLanguage),
+                                    fontSize = 13.sp,
+                                    color = Color.White.copy(alpha = 0.65f)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            OutlinedButton(
+                onClick = onDismiss,
+                shape = CircleShape,
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.4f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp)
+            ) {
+                Text(
+                    text = AppStrings.cancel(currentLanguage),
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                )
             }
         }
     }
@@ -1087,88 +1105,6 @@ private fun OrbitalBackgroundCanvas(modifier: Modifier = Modifier) {
                 radius = starR * 1.6f,
                 center = Offset(cx, cy)
             )
-        }
-    }
-}
-
-/**
- * Add Contact Dialog
- */
-@Composable
-fun AddContactDialog(
-    currentLanguage: AppLanguage,
-    onDismiss: () -> Unit,
-    onSubmit: (String, String) -> Unit
-) {
-    var name by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text(
-                    text = AppStrings.addContactTitle(currentLanguage),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(AppStrings.nameLabel(currentLanguage)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp)
-                )
-                OutlinedTextField(
-                    value = phone,
-                    onValueChange = { phone = it },
-                    label = { Text(AppStrings.phoneLabel(currentLanguage)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp)
-                )
-                error?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss) {
-                        Text(AppStrings.cancel(currentLanguage))
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Button(
-                        onClick = {
-                            if (name.isBlank()) {
-                                error = AppStrings.pleaseEnterValidName(currentLanguage)
-                            } else if (phone.isBlank()) {
-                                error = AppStrings.pleaseEnterValidPhone(currentLanguage)
-                            } else {
-                                onSubmit(name.trim(), phone.trim())
-                            }
-                        },
-                        shape = CircleShape
-                    ) {
-                        Text(AppStrings.saveContact(currentLanguage))
-                    }
-                }
-            }
         }
     }
 }
