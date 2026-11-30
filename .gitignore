@@ -19,6 +19,7 @@ Thumbs.db
 
 # Android & Gradle
 *.apk
+!web/public/elderassist.apk
 *.aab
 *.ap_
 *.dex
